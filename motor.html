@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>馬達為什麼會轉動？｜小學生科學互動實驗室</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 圓體風格 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FEF9E7; /* 溫暖的奶油淺黃底色 */
+            background-image: radial-gradient(#FDEBD0 2px, transparent 2px);
+            background-size: 28px 28px;
+            color: #2C3E50;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 遊戲與互動按鈕的立體圓潤質感 */
+        .btn-toy {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-toy:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* 分頁切換按鈕激活狀態 */
+        .nav-pill.active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(243, 156, 18, 0.35);
+        }
+
+        /* 電器運轉專屬動畫 */
+        @keyframes spinFast {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes windBlow {
+            0% { transform: translateX(0px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(35px); opacity: 0; }
+        }
+        @keyframes carBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes roadMove {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 40; }
+        }
+        @keyframes brushVibrate {
+            0%, 100% { transform: rotate(-4deg) translateX(-1px); }
+            50% { transform: rotate(4deg) translateX(1px); }
+        }
+        @keyframes washSlosh {
+            0%, 100% { transform: rotate(-25deg); }
+            50% { transform: rotate(25deg); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes starFloat {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.4) rotate(180deg); opacity: 0; }
+        }
+
+        .anim-spin-fast {
+            animation: spinFast 0.35s linear infinite;
+            transform-origin: center;
+        }
+        .anim-spin-medium {
+            animation: spinSlow 0.8s linear infinite;
+            transform-origin: center;
+        }
+        .anim-wind {
+            animation: windBlow 0.9s ease-out infinite;
+        }
+        .anim-car {
+            animation: carBounce 0.3s ease-in-out infinite;
+        }
+        .anim-road {
+            animation: roadMove 0.4s linear infinite;
+        }
+        .anim-vibrate {
+            animation: brushVibrate 0.12s linear infinite;
+            transform-origin: bottom center;
+        }
+        .anim-wash {
+            animation: washSlosh 0.7s ease-in-out infinite;
+            transform-origin: center;
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .star-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: starFloat 0.9s ease-out forwards;
+        }
+
+        /* 自訂滑桿樣式 */
+        input[type=range].toy-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range].toy-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 14px;
+            cursor: pointer;
+            background: #E2E8F0;
+            border-radius: 999px;
+            border: 2px solid #CBD5E1;
+        }
+        input[type=range].toy-slider::-webkit-slider-thumb {
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #F59E0B;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -9px;
+            transition: transform 0.1s;
+        }
+        input[type=range].toy-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* iPad 橫放 / 矮螢幕：整體縮小，讓下半部（控制面板）不用捲很多就能看到 */
+        @media (orientation: landscape) and (min-width: 900px) and (max-height: 900px) {
+            html { font-size: 13px; }               /* Tailwind 尺寸都用 rem，整體等比例縮小 */
+            .max-w-6xl { max-width: min(100%, 1100px) !important; }
+            header.sticky { position: static !important; }   /* 頂部列不再佔住畫面 */
+            main { padding-top: 0.6rem !important; padding-bottom: 0.8rem !important; }
+            #section-lab > * + *,
+            #section-appliances > * + * { margin-top: 0.7rem !important; }
+            .lab-banner { padding: 0.6rem 1rem !important; }
+            .lab-banner p { display: none; }                 /* 隱藏橫幅說明文字 */
+            .lab-canvas-wrap { aspect-ratio: 16 / 10 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部可愛導覽列 -->
+    <header class="bg-white/95 backdrop-blur-md border-b-4 border-amber-300 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 網站標題與 LOGO -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md border-2 border-white">
+                    <svg class="w-8 h-8 text-white animate-spin" style="animation-duration: 6s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">馬達為什麼會轉動？</h1>
+                    <p class="text-xs sm:text-sm font-bold text-orange-500">⚡ 小學生趣味科學互動實驗室</p>
+                </div>
+            </div>
+
+            <!-- 導覽切換分頁 + 音效開關 -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <nav class="flex bg-amber-100/80 p-1.5 rounded-2xl border-2 border-amber-200 gap-1 sm:gap-2">
+                    <button onclick="switchTab('lab')" id="tab-lab" class="nav-pill active px-3 sm:px-4 py-2 rounded-xl font-black text-sm sm:text-base bg-orange-500 text-white flex items-center gap-1.5 transition-all">
+                        <span>🔬</span> <span>1. 馬達實驗室</span>
+                    </button>
+                    <button onclick="switchTab('appliances')" id="tab-appliances" class="nav-pill px-3 sm:px-4 py-2 rounded-xl font-black text-sm sm:text-base text-slate-700 hover:bg-white/70 flex items-center gap-1.5 transition-all">
+                        <span>🔌</span> <span>2. 電器變身秀</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-pill px-3 sm:px-4 py-2 rounded-xl font-black text-sm sm:text-base text-slate-700 hover:bg-white/70 flex items-center gap-1.5 transition-all">
+                        <span>🏆</span> <span>3. 科學挑戰賽</span>
+                    </button>
+                </nav>
+
+                <!-- 音效開關按鈕 -->
+                <button id="sound-toggle" onclick="toggleSound()" title="切換音效" class="btn-toy w-11 h-11 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-700 flex items-center justify-center text-xl hover:bg-sky-200">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- 區塊一：互動馬達實驗室（核心原理）                         -->
+        <!-- ========================================================= -->
+        <section id="section-lab" class="space-y-6 animate-pop">
+            <!-- 頂部引導橫幅 -->
+            <div class="lab-banner bg-gradient-to-r from-sky-400 to-blue-500 rounded-3xl p-5 sm:p-6 text-white shadow-lg border-4 border-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="text-4xl sm:text-5xl bg-white/20 p-3 rounded-2xl">🧲</div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black">歡迎來到「直流馬達實驗室」！</h2>
+                        <p class="text-sky-50 text-sm sm:text-base font-medium mt-1">
+                            按下下方的「⚡ 接通電源」，看看磁鐵和電線是如何合作，讓線圈呼嚕嚕轉起來的吧！
+                        </p>
+                    </div>
+                </div>
+                <div id="motor-status-badge" class="bg-slate-800/40 backdrop-blur-sm px-4 py-2 rounded-2xl font-black text-sm sm:text-base border-2 border-white/40 whitespace-nowrap">
+                    狀態：⏸️ 目前已斷電
+                </div>
+            </div>
+
+            <!-- 實驗台主體：左側大型模擬器 + 右側三步驟白話解說 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- 左側：互動直流馬達模擬器 (佔 7 欄) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-sky-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-black text-sm">
+                            🔍 透視馬達內部構造
+                        </span>
+                        <span id="rpm-display" class="text-sm font-black text-orange-600 bg-orange-100 px-3 py-1 rounded-full">
+                            轉速：0 圈/秒
+                        </span>
+                    </div>
+
+                    <!-- 互動 Canvas 畫布容器 -->
+                    <div class="lab-canvas-wrap relative w-full aspect-[4/3] bg-gradient-to-b from-slate-50 to-sky-50/60 rounded-2xl border-3 border-slate-200 overflow-hidden shadow-inner">
+                        <canvas id="motorCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- 即時物理小提示浮動標籤 -->
+                        <div id="live-physics-tip" class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm border-2 border-amber-300 rounded-2xl px-4 py-2.5 shadow-md flex items-center gap-2.5 transition-all">
+                            <span class="text-2xl">💡</span>
+                            <p id="live-physics-text" class="text-xs sm:text-sm font-bold text-slate-700">
+                                提示：現在沒有通電，中間的線圈只是普通的銅線，不會動喔！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 控制面板 -->
+                    <div class="mt-5 bg-amber-50/90 rounded-2xl p-4 sm:p-5 border-2 border-amber-200 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- 電源開關按鈕 -->
+                            <button id="btn-power" onclick="toggleMotorPower()" class="btn-toy py-3.5 px-5 rounded-2xl font-black text-lg text-white bg-emerald-500 hover:bg-emerald-600 border-2 border-emerald-300 flex items-center justify-center gap-2">
+                                <span id="power-icon">⚡</span>
+                                <span id="power-text">接通電源 (通電)</span>
+                            </button>
+
+                            <!-- 電池方向反轉按鈕 -->
+                            <button id="btn-polarity" onclick="togglePolarity()" class="btn-toy py-3.5 px-5 rounded-2xl font-black text-lg text-slate-800 bg-amber-300 hover:bg-amber-400 border-2 border-amber-400 flex items-center justify-center gap-2">
+                                <span>🔄</span>
+                                <span id="polarity-text">電池方向：正接 (＋左 －右)</span>
+                            </button>
+                        </div>
+
+                        <!-- 電池顆數速度滑桿 -->
+                        <div class="bg-white rounded-2xl p-3.5 border-2 border-amber-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="battery-slider" class="font-black text-slate-700 text-sm sm:text-base flex items-center gap-1.5">
+                                    <span>🔋 串聯電池顆數（電力大小）：</span>
+                                </label>
+                                <span id="battery-count-label" class="px-3 py-0.5 rounded-full bg-orange-500 text-white font-black text-sm">
+                                    1 顆電池（標準速度）
+                                </span>
+                            </div>
+                            <input type="range" id="battery-slider" min="1" max="3" step="1" value="1" oninput="updateBatteryCount(this.value)" class="toy-slider">
+                            <div class="flex justify-between text-xs font-bold text-slate-400 mt-1 px-1">
+                                <span>🔋 1顆 (慢慢轉)</span>
+                                <span>🔋🔋 2顆 (快速轉)</span>
+                                <span>🔋🔋🔋 3顆 (超高速！)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：三步驟白話文解說卡片 (佔 5 欄) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-3xl p-5 shadow-lg border-4 border-orange-200">
+                        <h3 class="text-lg sm:text-xl font-black text-orange-600 flex items-center gap-2 mb-3">
+                            <span>📖</span> 馬達轉動的三大秘密武器
+                        </h3>
+
+                        <div class="space-y-3.5">
+                            <!-- 步驟一 -->
+                            <div id="step-card-1" class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 transition-all">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="w-7 h-7 rounded-full bg-rose-500 text-white font-black text-sm flex items-center justify-center">1</span>
+                                    <h4 class="font-black text-rose-800 text-base sm:text-lg">通電變身「電磁鐵」</h4>
+                                </div>
+                                <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                                    中間繞滿銅線的「線圈」，平常只是普通電線；一旦接上電池<b>通電</b>，它就會立刻變成一塊有 <b>N極</b> 和 <b>S極</b> 的「電磁鐵」！
+                                </p>
+                            </div>
+
+                            <!-- 步驟二 -->
+                            <div id="step-card-2" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 transition-all">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="w-7 h-7 rounded-full bg-sky-500 text-white font-black text-sm flex items-center justify-center">2</span>
+                                    <h4 class="font-black text-sky-800 text-base sm:text-lg">同極相斥、異極相吸</h4>
+                                </div>
+                                <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                                    記得磁鐵的規則嗎？<b>相同磁極會推開（N推N、S推S），不同磁極會吸過來（N吸S）</b>！左右兩邊的大磁鐵一推一拉，線圈就被推著轉動啦！
+                                </p>
+                            </div>
+
+                            <!-- 步驟三 -->
+                            <div id="step-card-3" class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 transition-all">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white font-black text-sm flex items-center justify-center">3</span>
+                                    <h4 class="font-black text-emerald-800 text-base sm:text-lg">神奇的「換向器」接力賽</h4>
+                                </div>
+                                <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                                    如果吸住就停下來怎麼辦？線圈尾端有兩個半圓形的「<b>換向器</b>」，每轉半圈就會自動交換電流方向，讓磁極瞬間對調，繼續被推著轉不停！
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 小實驗任務提示 -->
+                        <div class="mt-4 p-3.5 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-start gap-2.5">
+                            <span class="text-xl">🕵️‍♂️</span>
+                            <div class="text-xs sm:text-sm font-bold text-amber-900">
+                                <b>動手試試看：</b>按下「電池方向：反接」，觀察電流小光點往哪裡跑？線圈的旋轉方向是不是也跟著反過來了呢？
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 區塊二：馬達的超級變身秀（生活電器大集合）                 -->
+        <!-- ========================================================= -->
+        <section id="section-appliances" class="hidden space-y-6 animate-pop">
+            <!-- 橫幅說明 -->
+            <div class="bg-gradient-to-r from-orange-400 to-amber-500 rounded-3xl p-5 sm:p-6 text-white shadow-lg border-4 border-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="text-4xl sm:text-5xl bg-white/20 p-3 rounded-2xl">🦸‍♂️</div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black">馬達的超級變身秀！</h2>
+                        <p class="text-orange-50 text-sm sm:text-base font-medium mt-1">
+                            馬達就像電器裡的「大力士心臟」！點擊下方任一個家電，把馬達接上去看看會發生什麼事！
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-white/20 px-4 py-2 rounded-2xl font-black text-sm border-2 border-white/40">
+                    已探索：<span id="explored-count">0</span> / 6 種電器
+                </div>
+            </div>
+
+            <!-- 互動展示舞台（上方大舞台 + 下方6張電器選擇卡） -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- 左側/上方：6 種電器按鈕網格 (佔 7 欄) -->
+                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
+                    <!-- 電器 1：電風扇 -->
+                    <button onclick="selectAppliance('fan')" id="card-fan" class="appliance-card btn-toy bg-white rounded-3xl p-4 border-4 border-sky-200 hover:border-sky-400 flex flex-col items-center text-center relative group">
+                        <span class="explored-badge hidden absolute top-2.5 right-2.5 w-6 h-6 bg-emerald-500 text-white rounded-full text-xs font-black flex items-center justify-center">✓</span>
+                        <div class="w-20 h-20 rounded-2xl bg-sky-100 flex items-center justify-center text-5xl mb-2 group-hover:scale-110 transition-transform">
+                            🌀
+                        </div>
+                        <h3 class="font-black text-slate-800 text-base sm:text-lg">電風扇</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">吹出涼爽微風</p>
+                    </button>
+
+                    <!-- 電器 2：遙控車 / 四驅車 -->
+                    <button onclick="selectAppliance('car')" id="card-car" class="appliance-card btn-toy bg-white rounded-3xl p-4 border-4 border-rose-200 hover:border-rose-400 flex flex-col items-center text-center relative group">
+                        <span class="explored-badge hidden absolute top-2.5 right-2.5 w-6 h-6 bg-emerald-500 text-white rounded-full text-xs font-black flex items-center justify-center">✓</span>
+                        <div class="w-20 h-20 rounded-2xl bg-rose-100 flex items-center justify-center text-5xl mb-2 group-hover:scale-110 transition-transform">
+                            🏎️
+                        </div>
+                        <h3 class="font-black text-slate-800 text-base sm:text-lg">遙控賽車</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">帶動輪子向前衝</p>
+                    </button>
+
+                    <!-- 電器 3：果汁機 -->
+                    <button onclick="selectAppliance('blender')" id="card-blender" class="appliance-card btn-toy bg-white rounded-3xl p-4 border-4 border-amber-200 hover:border-amber-400 flex flex-col items-center text-center relative group">
+                        <span class="explored-badge hidden absolute top-2.5 right-2.5 w-6 h-6 bg-emerald-500 text-white rounded-full text-xs font-black flex items-center justify-center">✓</span>
+                        <div class="w-20 h-20 rounded-2xl bg-amber-100 flex items-center justify-center text-5xl mb-2 group-hover:scale-110 transition-transform">
+                            🍹
+                        </div>
+                        <h3 class="font-black text-slate-800 text-base sm:text-lg">果汁機</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">打碎水果變果汁</p>
+                    </button>
+
+                    <!-- 電器 4：洗衣機 -->
+                    <button onclick="selectAppliance('washer')" id="card-washer" class="appliance-card btn-toy bg-white rounded-3xl p-4 border-4 border-indigo-200 hover:border-indigo-400 flex flex-col items-center text-center relative group">
+                        <span class="explored-badge hidden absolute top-2.5 right-2.5 w-6 h-6 bg-emerald-500 text-white rounded-full text-xs font-black flex items-center justify-center">✓</span>
+                        <div class="w-20 h-20 rounded-2xl bg-indigo-100 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <svg viewBox="0 0 48 48" class="w-12 h-12" fill="none">
+                                <rect x="8" y="5" width="32" height="38" rx="5" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/>
+                                <line x1="8" y1="14" x2="40" y2="14" stroke="#4F46E5" stroke-width="2.5"/>
+                                <circle cx="14" cy="9.5" r="1.8" fill="#F43F5E"/>
+                                <circle cx="20" cy="9.5" r="1.8" fill="#FBBF24"/>
+                                <circle cx="24" cy="29" r="11" fill="#BFDBFE" stroke="#4F46E5" stroke-width="2.5"/>
+                                <path d="M14 29 Q19 25 24 29 T34 29 L34 31 Q34 38 24 40 Q14 38 14 31 Z" fill="#60A5FA"/>
+                                <circle cx="21" cy="30" r="1.8" fill="#FFFFFF"/>
+                                <circle cx="27" cy="33" r="1.4" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-black text-slate-800 text-base sm:text-lg">洗衣機</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">旋轉洗淨髒衣服</p>
+                    </button>
+
+                    <!-- 電器 5：吹風機 -->
+                    <button onclick="selectAppliance('hairdryer')" id="card-hairdryer" class="appliance-card btn-toy bg-white rounded-3xl p-4 border-4 border-pink-200 hover:border-pink-400 flex flex-col items-center text-center relative group">
+                        <span class="explored-badge hidden absolute top-2.5 right-2.5 w-6 h-6 bg-emerald-500 text-white rounded-full text-xs font-black flex items-center justify-center">✓</span>
+                        <div class="w-20 h-20 rounded-2xl bg-pink-100 flex items-center justify-center text-5xl mb-2 group-hover:scale-110 transition-transform">
+                            💨
+                        </div>
+                        <h3 class="font-black text-slate-800 text-base sm:text-lg">吹風機</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">吹出暖風快乾髮</p>
+                    </button>
+
+                    <!-- 電器 6：電動牙刷 -->
+                    <button onclick="selectAppliance('toothbrush')" id="card-toothbrush" class="appliance-card btn-toy bg-white rounded-3xl p-4 border-4 border-teal-200 hover:border-teal-400 flex flex-col items-center text-center relative group">
+                        <span class="explored-badge hidden absolute top-2.5 right-2.5 w-6 h-6 bg-emerald-500 text-white rounded-full text-xs font-black flex items-center justify-center">✓</span>
+                        <div class="w-20 h-20 rounded-2xl bg-teal-100 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <svg viewBox="0 0 48 48" class="w-12 h-12" fill="none">
+                                <g transform="rotate(35 24 24)">
+                                    <rect x="19" y="20" width="10" height="26" rx="5" fill="#14B8A6" stroke="#0F766E" stroke-width="2.5"/>
+                                    <circle cx="24" cy="30" r="2" fill="#FFFFFF"/>
+                                    <rect x="22" y="9" width="4" height="13" rx="2" fill="#CCFBF1" stroke="#0F766E" stroke-width="2"/>
+                                    <rect x="19" y="1.5" width="10" height="11" rx="3" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+                                    <line x1="21.5" y1="4" x2="21.5" y2="10" stroke="#5EEAD4" stroke-width="1.6"/>
+                                    <line x1="24" y1="4" x2="24" y2="10" stroke="#5EEAD4" stroke-width="1.6"/>
+                                    <line x1="26.5" y1="4" x2="26.5" y2="10" stroke="#5EEAD4" stroke-width="1.6"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <h3 class="font-black text-slate-800 text-base sm:text-lg">電動牙刷</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">高速震動刷乾淨</p>
+                    </button>
+                </div>
+
+                <!-- 右側/下方：電器動畫測試舞台與知識小卡 (佔 5 欄) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-amber-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm">
+                                🔌 電器連接測試台
+                            </span>
+                            <button id="appliance-power-btn" onclick="toggleAppliancePower()" class="hidden px-3.5 py-1 rounded-full bg-emerald-500 text-white font-black text-xs sm:text-sm shadow hover:bg-emerald-600 transition">
+                                ⚡ 運轉中 (點擊暫停)
+                            </button>
+                        </div>
+
+                        <!-- 精緻 SVG 動畫展示區 -->
+                        <div id="appliance-stage" class="w-full h-56 sm:h-64 rounded-2xl bg-gradient-to-b from-sky-50 to-amber-50/70 border-3 border-dashed border-amber-300 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                            <div class="text-center text-slate-400">
+                                <div class="text-5xl mb-2">👈</div>
+                                <p class="font-black text-base sm:text-lg text-slate-600">請點擊左邊任一個電器</p>
+                                <p class="text-xs sm:text-sm font-bold mt-1">看看馬達藏在哪裡、怎麼幫忙工作！</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 知識小卡說明 -->
+                    <div id="appliance-info-box" class="mt-4 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200">
+                        <h4 id="appliance-title" class="font-black text-lg text-slate-800 flex items-center gap-2">
+                            <span>💡</span> <span>馬達知識小卡</span>
+                        </h4>
+                        <p id="appliance-desc" class="text-sm text-slate-600 font-medium leading-relaxed mt-1.5">
+                            只要是需要「旋轉」、「移動」或「震動」的家電，裡面幾乎都住著一顆勤勞的小馬達喔！快選一個電器來觀察吧！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 區塊三：小小科學家挑戰賽（趣味小測驗）                     -->
+        <!-- ========================================================= -->
+        <section id="section-quiz" class="hidden max-w-3xl mx-auto space-y-6 animate-pop">
+            <!-- 橫幅 -->
+            <div class="bg-gradient-to-r from-emerald-400 to-teal-500 rounded-3xl p-5 sm:p-6 text-white shadow-lg border-4 border-white flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="text-4xl sm:text-5xl bg-white/20 p-3 rounded-2xl">🏆</div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black">小小科學家挑戰賽！</h2>
+                        <p class="text-emerald-50 text-sm sm:text-base font-medium mt-1">
+                            完成這 3 道趣味關卡，就能獲得「馬達小博士」榮譽獎章喔！
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-white/25 px-4 py-2 rounded-2xl font-black text-base sm:text-lg border-2 border-white/40 whitespace-nowrap">
+                    ⭐ <span id="quiz-score">0</span> / 3 顆星
+                </div>
+            </div>
+
+            <!-- 測驗卡片容器 -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-200">
+                <!-- 題目進度條 -->
+                <div class="flex items-center justify-between mb-4">
+                    <span id="quiz-progress-text" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm">
+                        第 1 題 / 共 3 題
+                    </span>
+                    <div class="flex gap-1.5" id="quiz-dots">
+                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-200"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-200"></span>
+                    </div>
+                </div>
+
+                <!-- 題目插圖與文字 -->
+                <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200 mb-6 flex flex-col sm:flex-row items-center gap-4">
+                    <div id="quiz-emoji" class="text-5xl sm:text-6xl bg-white p-4 rounded-2xl shadow-sm border border-amber-200">
+                        🧲
+                    </div>
+                    <h3 id="quiz-question" class="text-lg sm:text-xl font-black text-slate-800 leading-snug text-center sm:text-left">
+                        題目載入中...
+                    </h3>
+                </div>
+
+                <!-- 選項列表 -->
+                <div id="quiz-options" class="space-y-3">
+                    <!-- 動態生成選項按鈕 -->
+                </div>
+
+                <!-- 答題回饋訊息框 -->
+                <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span id="feedback-icon" class="text-2xl">🎉</span>
+                        <p id="feedback-text"></p>
+                    </div>
+                    <button id="next-question-btn" onclick="nextQuestion()" class="btn-toy px-5 py-2.5 rounded-xl bg-orange-500 text-white font-black text-sm whitespace-nowrap hover:bg-orange-600">
+                        下一題 ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- 完賽獎勵證書畫面 (預設隱藏) -->
+            <div id="quiz-result" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-400 text-center space-y-5 animate-pop">
+                <div class="inline-block p-5 rounded-full bg-amber-100 border-4 border-amber-300 text-6xl shadow-inner">
+                    🎖️
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-black text-slate-800">恭喜完成科學大挑戰！</h3>
+                <p id="result-message" class="text-base sm:text-lg font-bold text-slate-600 max-w-md mx-auto">
+                    你已經完全掌握馬達通電轉動的秘密囉！
+                </p>
+                <div class="py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-100 to-amber-100 border-2 border-amber-300 inline-block">
+                    <div class="text-xs font-black text-amber-700 uppercase tracking-wider">頒發榮譽稱號</div>
+                    <div id="result-badge-title" class="text-xl sm:text-2xl font-black text-orange-600 mt-1">⚡ 超級馬達小博士 ⚡</div>
+                </div>
+                <div>
+                    <button onclick="restartQuiz()" class="btn-toy px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-base sm:text-lg">
+                        🔄 再挑戰一次
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-auto py-4 text-center text-xs sm:text-sm font-bold text-slate-500">
+        🧪 專為國小自然科學設計・動手玩出科學力！
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JavaScript 核心互動與模擬邏輯                              -->
+    <!-- ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. Web Audio API 合成可愛音效（免外部音檔）
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playTone(523.25, 'sine', 0.1, 0.15);
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15, vol = 0.2, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // 忽略瀏覽器音訊限制錯誤
+            }
+        }
+
+        function playClickSound() {
+            playTone(440, 'triangle', 0.08, 0.15);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.15, 0.2, 0);     // C5
+            playTone(659.25, 'sine', 0.15, 0.2, 0.1);   // E5
+            playTone(783.99, 'sine', 0.25, 0.25, 0.2);  // G5
+            playTone(1046.50, 'sine', 0.35, 0.25, 0.32); // C6
+        }
+
+        function playErrorSound() {
+            playTone(260, 'sawtooth', 0.2, 0.15, 0);
+            playTone(210, 'sawtooth', 0.3, 0.15, 0.15);
+        }
+
+        // ==========================================
+        // 2. 分頁導覽切換邏輯
+        // ==========================================
+        function switchTab(tabName) {
+            playClickSound();
+            const sections = ['lab', 'appliances', 'quiz'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                const btn = document.getElementById(`tab-${sec}`);
+                if (sec === tabName) {
+                    el.classList.remove('hidden');
+                    btn.classList.add('active', 'bg-orange-500', 'text-white');
+                    btn.classList.remove('text-slate-700', 'hover:bg-white/70');
+                } else {
+                    el.classList.add('hidden');
+                    btn.classList.remove('active', 'bg-orange-500', 'text-white');
+                    btn.classList.add('text-slate-700', 'hover:bg-white/70');
+                }
+            });
+
+            // 切換回實驗室時重新調整 Canvas 尺寸
+            if (tabName === 'lab') {
+                resizeMotorCanvas();
+            }
+        }
+
+        // ==========================================
+        // 3. 區塊一：直流馬達 Canvas 互動模擬器
+        // ==========================================
+        const motorState = {
+            isOn: false,
+            polarity: 1,       // 1: 正接 (左+ 右-), -1: 反接 (左- 右+)
+            batteryCount: 1,   // 1, 2, 3 顆電池
+            angle: 0.35,       // 線圈旋轉角度 (弧度)
+            angularVelocity: 0,
+            electronPhase: 0   // 電流光點流動進度
+        };
+
+        const canvas = document.getElementById('motorCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeMotorCanvas() {
+            if (!canvas || !canvas.parentElement) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeMotorCanvas);
+
+        function toggleMotorPower() {
+            motorState.isOn = !motorState.isOn;
+            playClickSound();
+            if (motorState.isOn) {
+                playTone(587.33, 'sine', 0.15, 0.15);
+            }
+            updateMotorUI();
+        }
+
+        function togglePolarity() {
+            motorState.polarity *= -1;
+            playClickSound();
+            updateMotorUI();
+        }
+
+        function updateBatteryCount(val) {
+            motorState.batteryCount = parseInt(val, 10);
+            playClickSound();
+            updateMotorUI();
+        }
+
+        function updateMotorUI() {
+            const btnPower = document.getElementById('btn-power');
+            const powerText = document.getElementById('power-text');
+            const powerIcon = document.getElementById('power-icon');
+            const statusBadge = document.getElementById('motor-status-badge');
+            const polarityText = document.getElementById('polarity-text');
+            const batLabel = document.getElementById('battery-count-label');
+            const tipText = document.getElementById('live-physics-text');
+
+            if (motorState.isOn) {
+                btnPower.classList.remove('bg-emerald-500', 'hover:bg-emerald-600', 'border-emerald-300');
+                btnPower.classList.add('bg-rose-500', 'hover:bg-rose-600', 'border-rose-300');
+                powerText.textContent = '切斷電源 (斷電)';
+                powerIcon.textContent = '🛑';
+                statusBadge.textContent = motorState.polarity === 1 ? '狀態：⚡ 通電順時針旋轉中！' : '狀態：⚡ 通電逆時針旋轉中！';
+                statusBadge.className = 'bg-emerald-500 text-white px-4 py-2 rounded-2xl font-black text-sm sm:text-base border-2 border-white shadow whitespace-nowrap';
+                
+                tipText.innerHTML = motorState.polarity === 1 
+                    ? '⚡ <b>正在運轉！</b>紅磁鐵(N)推開線圈的N極、吸引S極，線圈<b>順時針</b>呼嚕嚕轉動！'
+                    : '🔄 <b>電流反轉！</b>電磁鐵的 N/S 極對調了，推力方向相反，線圈變成<b>逆時針</b>旋轉！';
+            } else {
+                btnPower.classList.add('bg-emerald-500', 'hover:bg-emerald-600', 'border-emerald-300');
+                btnPower.classList.remove('bg-rose-500', 'hover:bg-rose-600', 'border-rose-300');
+                powerText.textContent = '接通電源 (通電)';
+                powerIcon.textContent = '⚡';
+                statusBadge.textContent = '狀態：⏸️ 目前已斷電';
+                statusBadge.className = 'bg-slate-800/40 backdrop-blur-sm px-4 py-2 rounded-2xl font-black text-sm sm:text-base border-2 border-white/40 whitespace-nowrap';
+                tipText.innerHTML = '💡 提示：現在沒有通電，中間的線圈只是普通的銅線，不會動喔！';
+            }
+
+            polarityText.textContent = motorState.polarity === 1 
+                ? '電池方向：正接 (＋左 －右)' 
+                : '電池方向：反接 (－左 ＋右)';
+
+            const speedLabels = {
+                1: '1 顆電池（標準速度）',
+                2: '2 顆電池（電力加倍・轉更快！）',
+                3: '3 顆電池（超強電力・極速旋轉！）'
+            };
+            batLabel.textContent = speedLabels[motorState.batteryCount];
+        }
+
+        // 繪製圓角矩形輔助函式
+        function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth = 3) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            if (fill) {
+                ctx.fillStyle = fill;
+                ctx.fill();
+            }
+            if (stroke) {
+                ctx.lineWidth = lineWidth;
+                ctx.strokeStyle = stroke;
+                ctx.stroke();
+            }
+        }
+
+        // 繪製馬達模擬器每一幀畫面
+        function drawMotorScene() {
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w * 0.5;
+            const cy = h * 0.38;
+            const scale = Math.min(w / 620, h / 430);
+
+            ctx.save();
+
+            // 0. 繪製圓形馬達外殼（俯視圖）：把馬達裝在圓盒裡，代表從上往下看
+            const shellR = 146 * scale;
+            // 外殼底盤
+            const shellGrad = ctx.createRadialGradient(cx, cy, shellR * 0.2, cx, cy, shellR);
+            shellGrad.addColorStop(0, '#FFFFFF');
+            shellGrad.addColorStop(1, '#E2E8F0');
+            ctx.beginPath();
+            ctx.arc(cx, cy, shellR, 0, Math.PI * 2);
+            ctx.fillStyle = shellGrad;
+            ctx.fill();
+            ctx.lineWidth = 9 * scale;
+            ctx.strokeStyle = '#64748B';
+            ctx.stroke();
+            // 內側細框
+            ctx.beginPath();
+            ctx.arc(cx, cy, shellR - 10 * scale, 0, Math.PI * 2);
+            ctx.lineWidth = 2 * scale;
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.stroke();
+            // 四顆固定螺絲
+            [45, 135, 225, 315].forEach(deg => {
+                const rad = deg * Math.PI / 180;
+                const sx = cx + Math.cos(rad) * (shellR - 5 * scale);
+                const sy = cy + Math.sin(rad) * (shellR - 5 * scale);
+                ctx.beginPath();
+                ctx.arc(sx, sy, 5 * scale, 0, Math.PI * 2);
+                ctx.fillStyle = '#94A3B8';
+                ctx.fill();
+                ctx.lineWidth = 1.5 * scale;
+                ctx.strokeStyle = '#475569';
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(sx - 3 * scale, sy - 3 * scale);
+                ctx.lineTo(sx + 3 * scale, sy + 3 * scale);
+                ctx.stroke();
+            });
+            // 「俯視圖」標籤
+            drawRoundRect(ctx, cx - 36 * scale, cy - shellR + 22 * scale, 72 * scale, 22 * scale, 11 * scale, '#475569', null, 0);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 ${Math.round(12 * scale)}px "Noto Sans TC"`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('俯視圖', cx, cy - shellR + 33 * scale);
+
+            // 1. 繪製底部電池與電線迴路
+            const batY = h * 0.77;
+            const leftWireX = cx - 125 * scale;
+            const rightWireX = cx + 125 * scale;
+            const brushY = cy + 68 * scale;
+
+            // 電線路徑
+            ctx.lineWidth = 6 * scale;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = motorState.isOn ? '#F59E0B' : '#94A3B8';
+
+            // 左側電線
+            ctx.beginPath();
+            ctx.moveTo(cx - 55 * scale, batY);
+            ctx.lineTo(leftWireX, batY);
+            ctx.lineTo(leftWireX, brushY);
+            ctx.lineTo(cx - 26 * scale, brushY);
+            ctx.stroke();
+
+            // 右側電線 (包含開關)
+            ctx.beginPath();
+            ctx.moveTo(cx + 55 * scale, batY);
+            ctx.lineTo(rightWireX, batY);
+            ctx.lineTo(rightWireX, brushY);
+            ctx.lineTo(cx + 26 * scale, brushY);
+            ctx.stroke();
+
+            // 開關視覺化 (右側電線上)
+            const swX = rightWireX;
+            const swY = (batY + brushY) * 0.5;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(swX, swY - 14 * scale, 5 * scale, 0, Math.PI * 2);
+            ctx.arc(swX, swY + 14 * scale, 5 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3 * scale;
+            ctx.stroke();
+
+            // 閘刀開關臂
+            ctx.beginPath();
+            ctx.moveTo(swX, swY + 14 * scale);
+            if (motorState.isOn) {
+                ctx.lineTo(swX, swY - 14 * scale);
+                ctx.strokeStyle = '#10B981';
+            } else {
+                ctx.lineTo(swX + 18 * scale, swY - 10 * scale);
+                ctx.strokeStyle = '#EF4444';
+            }
+            ctx.lineWidth = 5 * scale;
+            ctx.stroke();
+
+            // 繪製串聯電池組
+            drawBatteries(ctx, cx, batY, scale, motorState.batteryCount, motorState.polarity);
+
+            // 若通電中，繪製流動的電流小光點 (從正極流向負極)
+            if (motorState.isOn) {
+                drawCurrentDots(ctx, cx, batY, leftWireX, rightWireX, brushY, scale);
+            }
+
+            // 2. 繪製左右兩側永久磁鐵 (左紅 N極，右藍 S極)
+            const magW = 72 * scale;
+            const magH = 120 * scale;
+            const magOffset = 155 * scale;
+
+            // 左側 N 極磁鐵
+            drawRoundRect(ctx, cx - magOffset - magW * 0.5, cy - magH * 0.5, magW, magH, 16 * scale, '#EF4444', '#B91C1C', 3 * scale);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 ${Math.round(30 * scale)}px "Noto Sans TC"`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('N', cx - magOffset, cy - 8 * scale);
+            ctx.font = `700 ${Math.round(13 * scale)}px "Noto Sans TC"`;
+            ctx.fillText('永久磁鐵', cx - magOffset, cy + 20 * scale);
+
+            // 右側 S 極磁鐵
+            drawRoundRect(ctx, cx + magOffset - magW * 0.5, cy - magH * 0.5, magW, magH, 16 * scale, '#3B82F6', '#1D4ED8', 3 * scale);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 ${Math.round(30 * scale)}px "Noto Sans TC"`;
+            ctx.fillText('S', cx + magOffset, cy - 8 * scale);
+            ctx.font = `700 ${Math.round(13 * scale)}px "Noto Sans TC"`;
+            ctx.fillText('永久磁鐵', cx + magOffset, cy + 20 * scale);
+
+            // 3. 繪製中間旋轉線圈（電樞）與動態磁極
+            // 計算換向器效果：每轉半圈 (cos(angle) 正負號切換)，線圈內電流自動換向，
+            // 使得靠近左邊永遠是與左磁鐵相斥的極性（或持續同方向力矩）！
+            const normalizedAngle = ((motorState.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            // 決定目前線圈兩端的磁極 (通電時才有)
+            // 當 polarity === 1 (順時針)，左半邊線圈感應為 N極 (被左N推開)，右半邊為 S極 (被右S推開)
+            const coilLeftIsN = motorState.polarity === 1;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(motorState.angle);
+
+            // 線圈外框（銅線繞組）
+            const coilW = 135 * scale;
+            const coilH = 82 * scale;
+            drawRoundRect(ctx, -coilW * 0.5, -coilH * 0.5, coilW, coilH, 18 * scale, 'rgba(251, 191, 36, 0.22)', '#D97706', 8 * scale);
+            // 內層漆包線紋理
+            drawRoundRect(ctx, -coilW * 0.5 + 6 * scale, -coilH * 0.5 + 6 * scale, coilW - 12 * scale, coilH - 12 * scale, 12 * scale, null, '#F59E0B', 3 * scale);
+
+            // 中央轉軸
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.arc(0, 0, 12 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#CBD5E1';
+            ctx.beginPath();
+            ctx.arc(0, 0, 5 * scale, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 線圈標籤
+            ctx.fillStyle = '#78350F';
+            ctx.font = `900 ${Math.round(13 * scale)}px "Noto Sans TC"`;
+            ctx.fillText('銅線線圈', 0, -24 * scale);
+
+            // 如果通電，顯示線圈變身「電磁鐵」的 N / S 極標籤！
+            if (motorState.isOn) {
+                // 換向器的作用：線圈轉到水平位置（兩端剛好經過磁鐵，sin 變號）的瞬間，
+                // 電流方向才對調，磁極跟著換。
+                // 轉過垂直位置時「不換」：磁極維持不變，所以線圈的 N 端靠近異極的 S 磁鐵時會被吸過去，
+                // 等經過磁鐵之後才換成同極，再被推開，繼續轉下去。
+                const passedMagnet = Math.sin(motorState.angle) >= 0;
+                const localLeftIsN = passedMagnet ? coilLeftIsN : !coilLeftIsN;
+                const leftPole = localLeftIsN ? 'N' : 'S';
+                const rightPole = localLeftIsN ? 'S' : 'N';
+                const leftColor = localLeftIsN ? '#DC2626' : '#2563EB';
+                const rightColor = localLeftIsN ? '#2563EB' : '#DC2626';
+
+                // 左側電磁極徽章
+                ctx.fillStyle = leftColor;
+                ctx.beginPath();
+                ctx.arc(-coilW * 0.48, 0, 16 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2.5 * scale;
+                ctx.stroke();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `900 ${Math.round(15 * scale)}px "Noto Sans TC"`;
+                ctx.fillText(leftPole, -coilW * 0.48, 1 * scale);
+
+                // 右側電磁極徽章
+                ctx.fillStyle = rightColor;
+                ctx.beginPath();
+                ctx.arc(coilW * 0.48, 0, 16 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2.5 * scale;
+                ctx.stroke();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(rightPole, coilW * 0.48, 1 * scale);
+            }
+
+            ctx.restore();
+
+            // 4. 繪製推力與吸力動態箭頭（當通電時顯示「同極相斥推開！」）
+            if (motorState.isOn) {
+                drawForceArrows(ctx, cx, cy, scale, motorState.polarity);
+            }
+
+            // 5. 繪製換向器與電刷 (位於線圈下方)
+            drawCommutator(ctx, cx, brushY, scale, motorState.angle);
+
+            ctx.restore();
+        }
+
+        function drawBatteries(ctx, cx, batY, scale, count, polarity) {
+            const singleW = 36 * scale;
+            const singleH = 26 * scale;
+            const totalW = count * singleW + (count - 1) * 4 * scale;
+            const startX = cx - totalW * 0.5;
+
+            for (let i = 0; i < count; i++) {
+                const bx = startX + i * (singleW + 4 * scale);
+                // 電池外殼
+                drawRoundRect(ctx, bx, batY - singleH * 0.5, singleW, singleH, 5 * scale, '#1E293B', '#0F172A', 2 * scale);
+                // 橘色正極端標示
+                if (polarity === 1) {
+                    drawRoundRect(ctx, bx, batY - singleH * 0.5, singleW * 0.38, singleH, 4 * scale, '#F97316', null);
+                    // 正極凸起
+                    ctx.fillStyle = '#CBD5E1';
+                    ctx.fillRect(bx - 4 * scale, batY - 6 * scale, 4 * scale, 12 * scale);
+                } else {
+                    drawRoundRect(ctx, bx + singleW * 0.62, batY - singleH * 0.5, singleW * 0.38, singleH, 4 * scale, '#F97316', null);
+                    ctx.fillStyle = '#CBD5E1';
+                    ctx.fillRect(bx + singleW, batY - 6 * scale, 4 * scale, 12 * scale);
+                }
+            }
+
+            // 正負極大標籤
+            ctx.font = `900 ${Math.round(16 * scale)}px "Noto Sans TC"`;
+            ctx.textAlign = 'center';
+            if (polarity === 1) {
+                ctx.fillStyle = '#EA580C';
+                ctx.fillText('＋ 正極', startX - 28 * scale, batY - 16 * scale);
+                ctx.fillStyle = '#2563EB';
+                ctx.fillText('負極 －', startX + totalW + 28 * scale, batY - 16 * scale);
+            } else {
+                ctx.fillStyle = '#2563EB';
+                ctx.fillText('－ 負極', startX - 28 * scale, batY - 16 * scale);
+                ctx.fillStyle = '#EA580C';
+                ctx.fillText('正極 ＋', startX + totalW + 28 * scale, batY - 16 * scale);
+            }
+        }
+
+        function drawCurrentDots(ctx, cx, batY, leftX, rightX, brushY, scale) {
+            // 定義從左電刷 -> 左下 -> 電池 -> 右下 -> 右電刷的路徑點
+            const pts = [
+                { x: cx - 26 * scale, y: brushY },
+                { x: leftX, y: brushY },
+                { x: leftX, y: batY },
+                { x: rightX, y: batY },
+                { x: rightX, y: brushY },
+                { x: cx + 26 * scale, y: brushY }
+            ];
+
+            // 若 polarity === 1，電流從左側正極往上流進線圈，右側往下回負極 (即逆時針沿外框走)
+            const orderedPts = motorState.polarity === 1 ? [...pts].reverse() : pts;
+
+            // 計算總長度
+            let segLengths = [];
+            let totalLen = 0;
+            for (let i = 0; i < orderedPts.length - 1; i++) {
+                const dx = orderedPts[i + 1].x - orderedPts[i].x;
+                const dy = orderedPts[i + 1].y - orderedPts[i].y;
+                const len = Math.hypot(dx, dy);
+                segLengths.push(len);
+                totalLen += len;
+            }
+
+            const numDots = 10;
+            for (let d = 0; d < numDots; d++) {
+                let dist = ((motorState.electronPhase + d / numDots) % 1) * totalLen;
+                for (let i = 0; i < segLengths.length; i++) {
+                    if (dist <= segLengths[i]) {
+                        const t = dist / segLengths[i];
+                        const px = orderedPts[i].x + (orderedPts[i + 1].x - orderedPts[i].x) * t;
+                        const py = orderedPts[i].y + (orderedPts[i + 1].y - orderedPts[i].y) * t;
+
+                        ctx.fillStyle = '#FEF08A';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 5.5 * scale, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#EA580C';
+                        ctx.lineWidth = 2 * scale;
+                        ctx.stroke();
+                        break;
+                    }
+                    dist -= segLengths[i];
+                }
+            }
+        }
+
+        function drawForceArrows(ctx, cx, cy, scale, polarity) {
+            const pulse = Math.sin(Date.now() * 0.008) * 4 * scale;
+            ctx.save();
+            ctx.font = `900 ${Math.round(13 * scale)}px "Noto Sans TC"`;
+            ctx.textAlign = 'center';
+
+            if (polarity === 1) {
+                // 左邊推向上 (順時針)，右邊推向下 (順時針)
+                // 左上推開箭頭
+                drawArrow(ctx, cx - 95 * scale, cy - 20 * scale, cx - 75 * scale, cy - 58 * scale + pulse, '#DC2626', 4 * scale);
+                ctx.fillStyle = '#B91C1C';
+                ctx.fillText('同極相斥推開！', cx - 92 * scale, cy - 68 * scale);
+
+                // 右下推開箭頭
+                drawArrow(ctx, cx + 95 * scale, cy + 20 * scale, cx + 75 * scale, cy + 58 * scale - pulse, '#2563EB', 4 * scale);
+                ctx.fillStyle = '#1D4ED8';
+                ctx.fillText('同極相斥推開！', cx + 92 * scale, cy + 74 * scale);
+            } else {
+                // 反轉：左邊推向下 (逆時針)，右邊推向上 (逆時針)
+                drawArrow(ctx, cx - 95 * scale, cy + 20 * scale, cx - 75 * scale, cy + 58 * scale - pulse, '#2563EB', 4 * scale);
+                ctx.fillStyle = '#1D4ED8';
+                ctx.fillText('異極相吸拉下來！', cx - 92 * scale, cy + 74 * scale);
+
+                drawArrow(ctx, cx + 95 * scale, cy - 20 * scale, cx + 75 * scale, cy - 58 * scale + pulse, '#DC2626', 4 * scale);
+                ctx.fillStyle = '#B91C1C';
+                ctx.fillText('異極相吸拉上去！', cx + 92 * scale, cy - 68 * scale);
+            }
+            ctx.restore();
+        }
+
+        function drawArrow(ctx, fromX, fromY, toX, toY, color, width) {
+            const headlen = 11;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawCommutator(ctx, cx, brushY, scale, angle) {
+            // 換向器（兩個半圓銅環）
+            ctx.save();
+            ctx.translate(cx, brushY);
+            
+            // 隨線圈轉動的兩個半圓環
+            ctx.save();
+            ctx.rotate(angle);
+            ctx.lineWidth = 6 * scale;
+            // 半環 A
+            ctx.strokeStyle = '#F59E0B';
+            ctx.beginPath();
+            ctx.arc(0, 0, 15 * scale, 0.25, Math.PI - 0.25);
+            ctx.stroke();
+            // 半環 B
+            ctx.strokeStyle = '#D97706';
+            ctx.beginPath();
+            ctx.arc(0, 0, 15 * scale, Math.PI + 0.25, Math.PI * 2 - 0.25);
+            ctx.stroke();
+            ctx.restore();
+
+            // 左右固定碳刷
+            drawRoundRect(ctx, -28 * scale, -7 * scale, 11 * scale, 14 * scale, 3 * scale, '#334155', '#0F172A', 1.5 * scale);
+            drawRoundRect(ctx, 17 * scale, -7 * scale, 11 * scale, 14 * scale, 3 * scale, '#334155', '#0F172A', 1.5 * scale);
+
+            // 標籤
+            ctx.fillStyle = '#475569';
+            ctx.font = `700 ${Math.round(12 * scale)}px "Noto Sans TC"`;
+            ctx.textAlign = 'center';
+            ctx.fillText('換向器與電刷', 0, 28 * scale);
+            ctx.restore();
+        }
+
+        // 動畫主迴圈
+        let lastTime = 0;
+        function animateMotor(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            // 目標角速度
+            const baseSpeed = 2.6; // 弧度/秒
+            const targetVel = motorState.isOn 
+                ? motorState.polarity * baseSpeed * motorState.batteryCount 
+                : 0;
+
+            // 平滑加減速慣性模擬
+            motorState.angularVelocity += (targetVel - motorState.angularVelocity) * Math.min(1, dt * 5);
+            if (Math.abs(motorState.angularVelocity) < 0.01 && !motorState.isOn) {
+                motorState.angularVelocity = 0;
+            }
+
+            motorState.angle += motorState.angularVelocity * dt;
+
+            // 電流光點流動速度
+            if (motorState.isOn) {
+                motorState.electronPhase = (motorState.electronPhase + dt * (0.45 * motorState.batteryCount)) % 1;
+            }
+
+            // 更新轉速顯示文字
+            const rps = Math.abs(motorState.angularVelocity / (Math.PI * 2)).toFixed(1);
+            const rpmEl = document.getElementById('rpm-display');
+            if (rpmEl) {
+                rpmEl.textContent = `轉速：${rps} 圈/秒`;
+            }
+
+            drawMotorScene();
+            requestAnimationFrame(animateMotor);
+        }
+
+        // ==========================================
+        // 4. 區塊二：馬達的超級變身秀（生活電器互動）
+        // ==========================================
+        const appliancesData = {
+            fan: {
+                title: '🌀 電風扇：馬達帶動扇葉旋轉！',
+                desc: '電風扇的脖子後面藏著一顆馬達！通電後，馬達帶動三片大扇葉快速旋轉，把空氣往前推，就變成陣陣涼爽的微風吹向我們囉！',
+                renderSVG: (running) => `
+                    <svg viewBox="0 0 260 200" class="w-full h-full max-h-52">
+                        <!-- 底座與支架 -->
+                        <rect x="95" y="175" width="70" height="14" rx="7" fill="#64748B"/>
+                        <rect x="123" y="115" width="14" height="62" fill="#94A3B8"/>
+                        <!-- 馬達外殼 -->
+                        <rect x="108" y="75" width="44" height="32" rx="10" fill="#F59E0B" stroke="#D97706" stroke-width="3"/>
+                        <text x="130" y="95" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">馬達</text>
+                        <!-- 風扇外框 -->
+                        <circle cx="130" cy="91" r="62" fill="rgba(224,242,254,0.5)" stroke="#0284C7" stroke-width="4"/>
+                        <!-- 旋轉扇葉群組 -->
+                        <g class="${running ? 'anim-spin-fast' : ''}" style="transform-origin: 130px 91px;">
+                            <path d="M130 91 C115 45, 145 45, 130 91" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+                            <path d="M130 91 C175 95, 160 125, 130 91" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+                            <path d="M130 91 C85 95, 100 125, 130 91" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+                            <circle cx="130" cy="91" r="11" fill="#0284C7"/>
+                        </g>
+                        <!-- 吹風動畫線條 -->
+                        ${running ? `
+                            <g class="anim-wind" stroke="#0EA5E9" stroke-width="3" stroke-linecap="round" fill="none">
+                                <path d="M195 65 Q210 60 225 65"/>
+                                <path d="M200 91 Q218 86 235 91"/>
+                                <path d="M195 118 Q210 113 225 118"/>
+                            </g>
+                        ` : ''}
+                    </svg>
+                `
+            },
+            car: {
+                title: '🏎️ 遙控賽車：馬達帶動輪胎向前衝！',
+                desc: '四驅車和遙控車的底盤裡有強力的「小型高速馬達」！當遙控器發出訊號通電時，馬達透過小齒輪帶動車輪高速轉動，賽車就能在跑道上飛馳！',
+                renderSVG: (running) => `
+                    <svg viewBox="0 0 260 200" class="w-full h-full max-h-52">
+                        <!-- 地面跑道 -->
+                        <line x1="15" y1="165" x2="245" y2="165" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="25" y1="176" x2="235" y2="176" stroke="#CBD5E1" stroke-width="4" stroke-dasharray="12 8" class="${running ? 'anim-road' : ''}"/>
+                        
+                        <!-- 車身 -->
+                        <g class="${running ? 'anim-car' : ''}">
+                            <path d="M45 135 L65 95 L155 95 L185 115 L215 122 L215 142 L45 142 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M75 100 L145 100 L165 115 L70 115 Z" fill="#BAE6FD"/>
+                            <!-- 內部透視馬達 -->
+                            <rect x="105" y="120" width="38" height="18" rx="5" fill="#F59E0B" stroke="#FFF" stroke-width="2"/>
+                            <text x="124" y="132" text-anchor="middle" fill="#FFF" font-size="9" font-weight="900">馬達</text>
+                            <!-- 後輪 -->
+                            <g class="${running ? 'anim-spin-fast' : ''}" style="transform-origin: 80px 145px;">
+                                <circle cx="80" cy="145" r="20" fill="#1E293B"/>
+                                <circle cx="80" cy="145" r="9" fill="#94A3B8"/>
+                                <line x1="80" y1="128" x2="80" y2="162" stroke="#FFF" stroke-width="2"/>
+                                <line x1="63" y1="145" x2="97" y2="145" stroke="#FFF" stroke-width="2"/>
+                            </g>
+                            <!-- 前輪 -->
+                            <g class="${running ? 'anim-spin-fast' : ''}" style="transform-origin: 180px 145px;">
+                                <circle cx="180" cy="145" r="20" fill="#1E293B"/>
+                                <circle cx="180" cy="145" r="9" fill="#94A3B8"/>
+                                <line x1="180" y1="128" x2="180" y2="162" stroke="#FFF" stroke-width="2"/>
+                                <line x1="163" y1="145" x2="197" y2="145" stroke="#FFF" stroke-width="2"/>
+                            </g>
+                        </g>
+                    </svg>
+                `
+            },
+            blender: {
+                title: '🍹 果汁機：馬達讓刀片超高速旋轉！',
+                desc: '果汁機的底座裡藏著一顆馬力超大的馬達！它能帶動杯底的金屬刀片以每分鐘上萬轉的速度旋轉，瞬間把蘋果、香蕉打成香甜的果汁！',
+                renderSVG: (running) => `
+                    <svg viewBox="0 0 260 200" class="w-full h-full max-h-52">
+                        <!-- 果汁杯身 -->
+                        <path d="M90 35 L170 35 L160 130 L100 130 Z" fill="rgba(254,243,199,0.75)" stroke="#F59E0B" stroke-width="3"/>
+                        <!-- 果汁液體 -->
+                        <path d="M96 75 L164 75 L160 130 L100 130 Z" fill="${running ? '#FB923C' : '#FDE68A'}"/>
+                        <!-- 水果塊旋轉 -->
+                        <g class="${running ? 'anim-spin-fast' : ''}" style="transform-origin: 130px 100px;">
+                            <circle cx="115" cy="95" r="9" fill="#EF4444"/>
+                            <circle cx="145" cy="105" r="8" fill="#FACC15"/>
+                            <circle cx="130" cy="88" r="7" fill="#22C55E"/>
+                        </g>
+                        <!-- 旋轉刀片 -->
+                        <g class="${running ? 'anim-spin-fast' : ''}" style="transform-origin: 130px 122px;">
+                            <line x1="112" y1="122" x2="148" y2="122" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                        </g>
+                        <!-- 底座與馬達 -->
+                        <rect x="85" y="130" width="90" height="52" rx="12" fill="#334155"/>
+                        <rect x="105" y="140" width="50" height="30" rx="8" fill="#F59E0B" stroke="#FFF" stroke-width="2"/>
+                        <text x="130" y="159" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">強力馬達</text>
+                    </svg>
+                `
+            },
+            washer: {
+                title: '🫧 洗衣機：馬達帶動洗衣槽翻滾洗衣服！',
+                desc: '洗衣機底部有一顆耐用的大馬達！它會帶動滾筒一會兒向左轉、一會兒向右轉，讓衣服和水、洗衣精充分搓揉，把髒污通通洗掉！',
+                renderSVG: (running) => `
+                    <svg viewBox="0 0 260 200" class="w-full h-full max-h-52">
+                        <!-- 洗衣機外殼 -->
+                        <rect x="75" y="22" width="110" height="158" rx="14" fill="#E0E7FF" stroke="#4F46E5" stroke-width="3"/>
+                        <line x1="75" y1="52" x2="185" y2="52" stroke="#4F46E5" stroke-width="3"/>
+                        <circle cx="162" cy="37" r="6" fill="#10B981"/>
+                        <!-- 滾筒視窗 -->
+                        <circle cx="130" cy="105" r="40" fill="#BAE6FD" stroke="#3B82F6" stroke-width="5"/>
+                        <!-- 滾筒內衣服與泡泡 -->
+                        <g class="${running ? 'anim-wash' : ''}" style="transform-origin: 130px 105px;">
+                            <path d="M110 100 Q130 85 150 100 L145 125 L115 125 Z" fill="#F43F5E"/>
+                            <circle cx="115" cy="90" r="6" fill="#FFFFFF"/>
+                            <circle cx="145" cy="92" r="5" fill="#FFFFFF"/>
+                            <circle cx="130" cy="84" r="7" fill="#FFFFFF"/>
+                        </g>
+                        <!-- 底部馬達標示 -->
+                        <rect x="102" y="152" width="56" height="20" rx="6" fill="#F59E0B"/>
+                        <text x="130" y="166" text-anchor="middle" fill="#FFF" font-size="10" font-weight="900">滾筒馬達</text>
+                    </svg>
+                `
+            },
+            hairdryer: {
+                title: '💨 吹風機：小馬達吹出呼呼暖風！',
+                desc: '吹風機的圓筒後方藏著一顆小馬達和風扇！馬達把冷空氣吸進來、往前吹過發熱絲，就變成能幫我們快速吹乾濕頭髮的暖風啦！',
+                renderSVG: (running) => `
+                    <svg viewBox="0 0 260 200" class="w-full h-full max-h-52">
+                        <!-- 吹風機機身 -->
+                        <path d="M55 55 L165 65 L165 105 L55 115 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- 握把 -->
+                        <rect x="75" y="108" width="26" height="65" rx="10" fill="#EC4899" stroke="#DB2777" stroke-width="3"/>
+                        <!-- 內部馬達與小風扇 -->
+                        <circle cx="87" cy="85" r="19" fill="#F59E0B" stroke="#FFF" stroke-width="2"/>
+                        <g class="${running ? 'anim-spin-fast' : ''}" style="transform-origin: 87px 85px;">
+                            <ellipse cx="87" cy="75" rx="4.5" ry="9" fill="#FFF" opacity="0.95"/>
+                            <ellipse cx="87" cy="75" rx="4.5" ry="9" fill="#FFF" opacity="0.95" transform="rotate(120 87 85)"/>
+                            <ellipse cx="87" cy="75" rx="4.5" ry="9" fill="#FFF" opacity="0.95" transform="rotate(240 87 85)"/>
+                            <circle cx="87" cy="85" r="3.5" fill="#B45309"/>
+                        </g>
+                        <text x="87" y="46" text-anchor="middle" fill="#B45309" font-size="11" font-weight="900">馬達 ↓</text>
+                        <!-- 發熱絲示意 -->
+                        <path d="M120 75 L130 95 L140 75 L150 95" fill="none" stroke="${running ? '#EF4444' : '#94A3B8'}" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 吹出暖風 -->
+                        ${running ? `
+                            <g class="anim-wind" stroke="#F97316" stroke-width="3.5" stroke-linecap="round" fill="none">
+                                <path d="M175 72 Q195 67 215 72"/>
+                                <path d="M178 85 Q200 80 222 85"/>
+                                <path d="M175 98 Q195 93 215 98"/>
+                            </g>
+                        ` : ''}
+                    </svg>
+                `
+            },
+            toothbrush: {
+                title: '🪥 電動牙刷：微型馬達帶動刷頭高速震動！',
+                desc: '電動牙刷的手柄裡有一顆超迷你的「震動馬達」！通電後，馬達會帶動刷頭每秒鐘來回震動好幾百次，比手動刷牙還要乾淨省力喔！',
+                renderSVG: (running) => `
+                    <svg viewBox="0 0 260 200" class="w-full h-full max-h-52">
+                        <!-- 牙刷柄 -->
+                        <rect x="112" y="95" width="36" height="88" rx="16" fill="#14B8A6" stroke="#0F766E" stroke-width="3"/>
+                        <!-- 內部微型馬達 -->
+                        <rect x="119" y="115" width="22" height="36" rx="6" fill="#F59E0B" stroke="#FFF" stroke-width="2"/>
+                        <text x="130" y="137" text-anchor="middle" fill="#FFF" font-size="9" font-weight="900">馬達</text>
+                        <!-- 刷頸與刷頭震動 -->
+                        <g class="${running ? 'anim-vibrate' : ''}">
+                            <rect x="125" y="32" width="10" height="65" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+                            <!-- 刷毛 -->
+                            <rect x="135" y="35" width="18" height="26" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+                            <line x1="135" y1="42" x2="153" y2="42" stroke="#5EEAD4" stroke-width="2"/>
+                            <line x1="135" y1="48" x2="153" y2="48" stroke="#5EEAD4" stroke-width="2"/>
+                            <line x1="135" y1="54" x2="153" y2="54" stroke="#5EEAD4" stroke-width="2"/>
+                        </g>
+                        ${running ? `
+                            <text x="180" y="52" fill="#0D9488" font-size="13" font-weight="900">嗡嗡嗡～✨</text>
+                        ` : ''}
+                    </svg>
+                `
+            }
+        };
+
+        let currentApplianceKey = null;
+        let isApplianceRunning = true;
+        const exploredSet = new Set();
+
+        function selectAppliance(key) {
+            currentApplianceKey = key;
+            isApplianceRunning = true;
+            exploredSet.add(key);
+
+            playSuccessSound();
+
+            // 更新卡片選中狀態與已探索勾勾
+            document.querySelectorAll('.appliance-card').forEach(card => {
+                card.classList.remove('ring-4', 'ring-orange-400', 'bg-amber-50');
+            });
+            const activeCard = document.getElementById(`card-${key}`);
+            activeCard.classList.add('ring-4', 'ring-orange-400', 'bg-amber-50');
+            activeCard.querySelector('.explored-badge').classList.remove('hidden');
+
+            // 更新已探索數量
+            document.getElementById('explored-count').textContent = exploredSet.size;
+
+            // 顯示運轉開關按鈕
+            const powerBtn = document.getElementById('appliance-power-btn');
+            powerBtn.classList.remove('hidden');
+
+            renderApplianceStage();
+        }
+
+        function toggleAppliancePower() {
+            if (!currentApplianceKey) return;
+            isApplianceRunning = !isApplianceRunning;
+            playClickSound();
+            renderApplianceStage();
+        }
+
+        function renderApplianceStage() {
+            const data = appliancesData[currentApplianceKey];
+            const stage = document.getElementById('appliance-stage');
+            const titleEl = document.getElementById('appliance-title');
+            const descEl = document.getElementById('appliance-desc');
+            const powerBtn = document.getElementById('appliance-power-btn');
+
+            stage.innerHTML = data.renderSVG(isApplianceRunning);
+            titleEl.innerHTML = `<span>${data.title}</span>`;
+            descEl.textContent = data.desc;
+
+            if (isApplianceRunning) {
+                powerBtn.textContent = '⚡ 運轉中 (點擊暫停)';
+                powerBtn.className = 'px-3.5 py-1 rounded-full bg-emerald-500 text-white font-black text-xs sm:text-sm shadow hover:bg-emerald-600 transition';
+            } else {
+                powerBtn.textContent = '⏸️ 已暫停 (點擊啟動)';
+                powerBtn.className = 'px-3.5 py-1 rounded-full bg-slate-500 text-white font-black text-xs sm:text-sm shadow hover:bg-slate-600 transition';
+            }
+        }
+
+        // ==========================================
+        // 5. 區塊三：小小科學家挑戰賽（3題趣味測驗）
+        // ==========================================
+        const quizQuestions = [
+            {
+                emoji: '🧲',
+                question: '馬達通電後，中間的線圈會變成「電磁鐵」，為什麼它會開始轉動呢？',
+                options: [
+                    'A. 因為裡面的風把線圈吹動了',
+                    'B. 因為磁鐵「同極相斥、異極相吸」一推一拉的力量',
+                    'C. 因為電池很重，把線圈壓下去'
+                ],
+                correctIndex: 1,
+                explanation: '答對了！通電後線圈變成電磁鐵，和兩旁的永久磁鐵發生「同極推開、異極吸過來」的作用，馬達就轉動囉！'
+            },
+            {
+                emoji: '🔋',
+                question: '如果我們把連接馬達的「電池正負極反過來接」，會發生什麼事？',
+                options: [
+                    'A. 馬達會反方向旋轉',
+                    'B. 馬達會直接爆炸壞掉',
+                    'C. 馬達完全不會動'
+                ],
+                correctIndex: 0,
+                explanation: '太棒了！電池反接會讓電流方向改變，電磁鐵的 N/S 極也跟著對調，所以馬達就會往反方向轉動喔！'
+            },
+            {
+                emoji: '🏠',
+                question: '下面哪一種家用電器裡面，需要靠「馬達」旋轉來幫我們工作？',
+                options: [
+                    'A. 檯燈（發光照明）',
+                    'B. 電風扇（帶動扇葉吹出涼風）',
+                    'C. 烤麵包機（加熱烤吐司）'
+                ],
+                correctIndex: 1,
+                explanation: '完全正確！電風扇需要馬達帶動扇葉旋轉才能吹出涼風；檯燈和烤麵包機主要是把電變成光和熱喔！'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let hasAnsweredCurrent = false;
+
+        function renderQuizQuestion() {
+            const q = quizQuestions[currentQuizIdx];
+            hasAnsweredCurrent = false;
+
+            document.getElementById('quiz-progress-text').textContent = `第 ${currentQuizIdx + 1} 題 / 共 ${quizQuestions.length} 題`;
+            document.getElementById('quiz-emoji').textContent = q.emoji;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            // 更新進度圓點
+            const dots = document.getElementById('quiz-dots').children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = i <= currentQuizIdx 
+                    ? 'w-3.5 h-3.5 rounded-full bg-emerald-500 transition-all' 
+                    : 'w-3.5 h-3.5 rounded-full bg-slate-200 transition-all';
+            }
+
+            // 產生選項按鈕
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn btn-toy w-full text-left p-4 rounded-2xl bg-slate-50 hover:bg-sky-50 border-3 border-slate-200 hover:border-sky-300 font-black text-slate-700 text-base sm:text-lg transition-all';
+                btn.textContent = optText;
+                btn.onclick = (e) => handleQuizAnswer(idx, btn, e);
+                optionsContainer.appendChild(btn);
+            });
+
+            // 隱藏回饋區
+            document.getElementById('quiz-feedback').classList.add('hidden');
+        }
+
+        function handleQuizAnswer(selectedIdx, btnElement, event) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            const q = quizQuestions[currentQuizIdx];
+            const isCorrect = selectedIdx === q.correctIndex;
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+
+            allBtns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.correctIndex) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                } else if (i === selectedIdx && !isCorrect) {
+                    b.classList.remove('bg-slate-50', 'border-slate-200');
+                    b.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+                }
+            });
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('next-question-btn');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+            if (isCorrect) {
+                quizScore++;
+                document.getElementById('quiz-score').textContent = quizScore;
+                playSuccessSound();
+                spawnStars(event.clientX, event.clientY);
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                feedbackIcon.textContent = '🎉';
+                feedbackText.textContent = q.explanation;
+            } else {
+                playErrorSound();
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                feedbackIcon.textContent = '💡';
+                feedbackText.textContent = `差一點點！沒關係，正確答案是綠色那一個：${q.explanation}`;
+            }
+
+            nextBtn.textContent = currentQuizIdx < quizQuestions.length - 1 ? '下一題 ➡️' : '查看成績 🏆';
+        }
+
+        function nextQuestion() {
+            playClickSound();
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resultBox = document.getElementById('quiz-result');
+            resultBox.classList.remove('hidden');
+
+            const msgEl = document.getElementById('result-message');
+            const badgeEl = document.getElementById('result-badge-title');
+
+            if (quizScore === 3) {
+                playSuccessSound();
+                msgEl.textContent = '太厲害了！三題全部答對！你已經完全掌握馬達通電轉動的科學原理囉！';
+                badgeEl.textContent = '⚡ 滿分超級馬達小博士 ⚡';
+            } else if (quizScore === 2) {
+                msgEl.textContent = '表現很棒喔！答對了 2 題，對馬達的原理已經非常熟悉了！';
+                badgeEl.textContent = '🌟 優秀小小科學家 🌟';
+            } else {
+                msgEl.textContent = '謝謝你的挑戰！可以回到「馬達實驗室」再多玩幾次，很快就能全部答對囉！';
+                badgeEl.textContent = '🔬 努力探索見習生 🔬';
+            }
+        }
+
+        function restartQuiz() {
+            playClickSound();
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = '0';
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // 答對時的星星噴發特效
+        function spawnStars(x, y) {
+            const emojis = ['⭐', '🌟', '✨', '⚡'];
+            for (let i = 0; i < 8; i++) {
+                const el = document.createElement('div');
+                el.className = 'star-particle text-2xl';
+                el.textContent = emojis[i % emojis.length];
+                const offsetX = (Math.random() - 0.5) * 120;
+                const offsetY = (Math.random() - 0.5) * 40;
+                el.style.left = `${(x || window.innerWidth / 2) + offsetX}px`;
+                el.style.top = `${(y || window.innerHeight / 2) + offsetY}px`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 950);
+            }
+        }
+
+        // ==========================================
+        // 6. 頁面載入初始化
+        // ==========================================
+        window.onload = function () {
+            resizeMotorCanvas();
+            updateMotorUI();
+            renderQuizQuestion();
+            requestAnimationFrame(animateMotor);
+        };
+    </script>
+</body>
+</html>
