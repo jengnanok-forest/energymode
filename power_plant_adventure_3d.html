@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 小小發電廠大冒險｜兒童科學繪本互動實驗室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 兒童繪本風：溫暖奶油黃與天空藍漸層背景 */
+    body {
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 48%, #fef3c7 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* 可愛圓潤大滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 16px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      border: 3px solid #94a3b8;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 30px;
+      width: 30px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 4px solid #ffffff;
+      margin-top: -10px;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.55);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 16px; border-radius: 999px; background: #e2e8f0; border: 3px solid #94a3b8;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 24px; width: 24px; border-radius: 50%; background: #f59e0b;
+      border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.55);
+    }
+
+    /* 立體繪本卡片 */
+    .book-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #cbd5e1;
+    }
+    .book-card-sky {
+      background: #f0f9ff;
+      border: 3px solid #0ea5e9;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #0ea5e9;
+    }
+    .book-card-amber {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #f59e0b;
+    }
+    .book-card-yellow {
+      background: #fefce8;
+      border: 3px solid #eab308;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #eab308;
+    }
+    .book-card-emerald {
+      background: #ecfdf5;
+      border: 3px solid #10b981;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #10b981;
+    }
+
+    /* 彈跳按鈕效果 */
+    .bounce-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .bounce-btn:active {
+      transform: translateY(3px);
+    }
+
+    @keyframes floatToy {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+    .animate-toy {
+      animation: floatToy 3s ease-in-out infinite;
+    }
+
+    @keyframes popStar {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-star {
+      animation: popStar 0.45s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- 頂部固定導覽列 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sky-400 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <!-- 標題 Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md animate-toy">
+            ⚡
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">小小發電廠大冒險</h1>
+              <span class="px-2.5 py-0.5 text-xs font-black bg-amber-100 text-amber-800 border-2 border-amber-300 rounded-full">兒童科學繪本版</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 font-bold">一起出發尋找「電寶寶」是怎麼變出來的吧！</p>
+          </div>
+        </div>
+
+        <!-- 魔法口訣徽章 -->
+        <div class="bg-sky-50 px-3.5 py-2 rounded-2xl border-2 border-sky-300 text-xs sm:text-sm font-black text-sky-900 self-start sm:self-auto">
+          💡 魔法口訣：<span class="text-rose-600">磁鐵轉圈圈</span> ＋ <span class="text-amber-600">銅線圈圈</span> ＝ <span class="text-sky-600">變出電力！</span>
+        </div>
+      </div>
+
+      <!-- 五大分頁切換按鈕 -->
+      <nav class="mt-3 flex overflow-x-auto pb-1.5 gap-2" aria-label="五大主題分頁">
+        <button onclick="switchMainTab('generator')" id="tab-btn-generator" class="main-tab-btn bounce-btn flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap bg-sky-500 text-white border-2 border-sky-700 shadow-[0_4px_0_#0369a1]">
+          <span>🧲</span>
+          <span>1. 魔法發電機（構造與原理）</span>
+        </button>
+        <button onclick="switchMainTab('thermal')" id="tab-btn-thermal" class="main-tab-btn bounce-btn flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-slate-700 border-2 border-slate-300 hover:bg-amber-50">
+          <span>♨️</span>
+          <span>2. 熱力發電家族（燒開水 vs. 噴射熱風）</span>
+        </button>
+        <button onclick="switchMainTab('fluid')" id="tab-btn-fluid" class="main-tab-btn bounce-btn flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-slate-700 border-2 border-slate-300 hover:bg-cyan-50">
+          <span>🌬️</span>
+          <span>3. 大自然動力（風力・水力・海洋）</span>
+        </button>
+        <button onclick="switchMainTab('solar')" id="tab-btn-solar" class="main-tab-btn bounce-btn flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-slate-700 border-2 border-slate-300 hover:bg-yellow-50">
+          <span>☀️</span>
+          <span>4. 不用轉動發電機的太陽能</span>
+        </button>
+        <button onclick="switchMainTab('compare')" id="tab-btn-compare" class="main-tab-btn bounce-btn flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-slate-700 border-2 border-slate-300 hover:bg-emerald-50">
+          <span>🏆</span>
+          <span>5. 能源比一比＆闖關測驗</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 主內容區塊 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- =================================================================== -->
+    <!-- 分頁 1：🧲 魔法發電機（構造與原理） -->
+    <!-- =================================================================== -->
+    <section id="section-generator" class="tab-section space-y-6">
+      <div class="book-card-sky p-5 space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-black">
+          <span>🧲 發電廠的心臟</span>
+          <span>腳踏車車燈與手搖手電筒也是靠它喔！</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800">大磁鐵在銅線圈裡轉圈圈，就會把「電寶寶」推著跑！</h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+          不管是風力、水力、火力還是核能，幾乎所有發電廠最後都要靠這台<strong>「魔法發電機」</strong>！試著切換下方的觀察視角，並拉動轉速拉桿看看會發生什麼事吧！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：發電機互動圖與控制 -->
+        <div class="lg:col-span-8 book-card p-5 space-y-4">
+          <!-- 視角切換按鈕 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex flex-wrap bg-slate-100 p-1.5 rounded-2xl border-2 border-slate-300 gap-1">
+              <button onclick="setGenViewMode('exterior')" id="btn-gen-exterior" class="gen-view-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-sky-50 transition">
+                👀 外觀長什麼樣子
+              </button>
+              <button onclick="setGenViewMode('cutaway')" id="btn-gen-cutaway" class="gen-view-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-sky-500 text-white shadow transition">
+                🔍 透視裡面藏什麼
+              </button>
+              <button onclick="setGenViewMode('principle')" id="btn-gen-principle" class="gen-view-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-sky-50 transition">
+                ⚡ 看磁鐵怎麼變出電
+              </button>
+            </div>
+            <span id="gen-view-caption" class="text-xs font-black text-sky-700">🔍 透視模式：點點看圖上的零件或下方按鈕，認識發電機內部構造！</span>
+          </div>
+
+          <!-- 發電機 SVG 互動畫布 -->
+          <div class="w-full bg-slate-900 rounded-2xl border-4 border-slate-700 overflow-hidden p-2">
+            <svg id="generatorSvg" viewBox="0 0 700 320" class="w-full h-[270px] sm:h-[320px] select-none">
+              <!-- 背景裝飾格線 -->
+              <defs>
+                <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+                </pattern>
+              </defs>
+              <rect width="700" height="320" fill="url(#gridPattern)"/>
+
+              <!-- 視角 A & B：發電機機器構造圖 -->
+              <g id="svg-gen-machine">
+                <!-- 堅固鋼鐵底座 -->
+                <g onclick="selectGenPart('base')" class="cursor-pointer">
+                  <rect x="135" y="255" width="250" height="26" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="3"/>
+                  <circle cx="160" cy="268" r="5" fill="#cbd5e1"/>
+                  <circle cx="360" cy="268" r="5" fill="#cbd5e1"/>
+                  <text x="260" y="298" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">🧱 堅固鋼鐵底座</text>
+                </g>
+
+                <!-- 電力輸出盒與高壓電線 -->
+                <g onclick="selectGenPart('wire')" class="cursor-pointer">
+                  <rect x="225" y="32" width="70" height="38" rx="8" fill="#f59e0b" stroke="#fef3c7" stroke-width="3"/>
+                  <text x="260" y="55" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="900">🔌 電力出口</text>
+                  <!-- 輸送電線到右側燈泡 -->
+                  <path d="M 295 50 L 630 50 L 630 135" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="485" y="38" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">⚡ 電寶寶排隊衝去你家！</text>
+                  <!-- 流動的電寶寶 -->
+                  <circle id="we-1" cx="410" cy="50" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                  <circle id="we-2" cx="480" cy="50" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                  <circle id="we-3" cx="550" cy="50" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                </g>
+
+                <!-- 右側小屋燈泡目標 -->
+                <rect x="595" y="135" width="75" height="90" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                <text x="632" y="178" text-anchor="middle" font-size="34">🏠</text>
+                <text x="632" y="208" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">送到你家</text>
+
+                <!-- 連接轉軸（貫穿中心） -->
+                <g onclick="selectGenPart('shaft')" class="cursor-pointer">
+                  <rect x="65" y="150" width="365" height="20" rx="8" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
+                  <!-- 左側外部動力輸入標示（風車、水車或蒸氣渦輪皆可） -->
+                  <circle cx="65" cy="160" r="24" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/>
+                  <text x="65" y="166" text-anchor="middle" font-size="22">🌀</text>
+                  <text x="65" y="202" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="bold">外部動力渦輪</text>
+                  <text x="65" y="216" text-anchor="middle" fill="#7dd3fc" font-size="10">（風、水、蒸氣推動它）</text>
+                </g>
+
+                <!-- 發電機主外殼（透視模式下為半透明框，外觀模式下完全包覆） -->
+                <g onclick="selectGenPart('casing')" class="cursor-pointer">
+                  <rect x="130" y="70" width="260" height="185" rx="28" fill="#334155" fill-opacity="0.35" stroke="#64748b" stroke-width="5"/>
+                </g>
+
+                <!-- 外觀模式專屬覆蓋層 -->
+                <g id="svg-exterior-only" class="hidden cursor-pointer" onclick="selectGenPart('casing')">
+                  <rect x="130" y="70" width="260" height="185" rx="28" fill="#475569" stroke="#94a3b8" stroke-width="5"/>
+                  <!-- 散熱片 -->
+                  <line x1="155" y1="95" x2="365" y2="95" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="155" y1="115" x2="365" y2="115" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="155" y1="135" x2="365" y2="135" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="155" y1="185" x2="365" y2="185" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="155" y1="205" x2="365" y2="205" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="155" y1="225" x2="365" y2="225" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                  <rect x="195" y="143" width="130" height="34" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                  <text x="260" y="165" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="900">🛡️ 堅固散熱外殼</text>
+                </g>
+
+                <!-- 透視模式內部構造 -->
+                <g id="svg-cutaway-interior">
+                  <!-- 銅線圈定子（上下兩組亮銅線） -->
+                  <g onclick="selectGenPart('stator')" class="cursor-pointer">
+                    <rect x="165" y="80" width="190" height="28" rx="10" fill="#d97706" stroke="#fde68a" stroke-width="3"/>
+                    <text x="260" y="99" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">🧵 銅線圈定子（不會動）</text>
+                    <rect x="165" y="212" width="190" height="28" rx="10" fill="#d97706" stroke="#fde68a" stroke-width="3"/>
+                    <text x="260" y="231" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">🧵 銅線圈定子（不會動）</text>
+                  </g>
+
+                  <!-- 磁鐵轉子（上下翻轉變色模擬旋轉） -->
+                  <g onclick="selectGenPart('rotor')" class="cursor-pointer">
+                    <rect id="svg-rotor-top" x="185" y="114" width="150" height="32" rx="10" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/>
+                    <text id="svg-rotor-top-txt" x="260" y="135" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">🧲 N 極大磁鐵</text>
+
+                    <rect id="svg-rotor-bot" x="185" y="174" width="150" height="32" rx="10" fill="#3b82f6" stroke="#ffffff" stroke-width="2"/>
+                    <text id="svg-rotor-bot-txt" x="260" y="195" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">🧲 S 極大磁鐵</text>
+                  </g>
+
+                  <!-- 滾珠軸承（左右兩端，位於轉軸穿過外殼處） -->
+                  <g onclick="selectGenPart('bearing')" class="cursor-pointer">
+                    <rect x="122" y="138" width="20" height="44" rx="6" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+                    <circle cx="132" cy="146" r="3" fill="#ffffff"/>
+                    <circle cx="132" cy="174" r="3" fill="#ffffff"/>
+
+                    <rect x="378" y="138" width="20" height="44" rx="6" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+                    <circle cx="388" cy="146" r="3" fill="#ffffff"/>
+                    <circle cx="388" cy="174" r="3" fill="#ffffff"/>
+                    <!-- 標示線指向右軸承；左軸承以 🛼 圖示標記 -->
+                    <text x="132" y="133" text-anchor="middle" font-size="13">🛼</text>
+                    <path d="M408 124 L396 137" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <text x="414" y="118" fill="#6ee7b7" font-size="11" font-weight="bold">🛼 滾珠軸承（滑溜溜）</text>
+                    <text x="414" y="132" fill="#6ee7b7" font-size="10">轉軸左右兩端各一個</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- 視角 C：法拉第電磁感應橫切動畫 -->
+              <g id="svg-gen-principle" class="hidden">
+                <!-- 外圈銅線環 -->
+                <circle cx="210" cy="160" r="96" fill="none" stroke="#d97706" stroke-width="18"/>
+                <circle cx="210" cy="160" r="96" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="8 6"/>
+                <text x="210" y="302" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">🧵 外圍銅線圈（電寶寶的高速公路）</text>
+
+                <!-- 旋轉中的大磁鐵棒 -->
+                <g id="svg-spinning-magnet" transform="translate(210, 160)">
+                  <rect x="-65" y="-22" width="65" height="44" rx="10" fill="#f43f5e" stroke="#ffffff" stroke-width="3"/>
+                  <text x="-32" y="6" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">N</text>
+                  <rect x="0" y="-22" width="65" height="44" rx="10" fill="#3b82f6" stroke="#ffffff" stroke-width="3"/>
+                  <text x="32" y="6" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">S</text>
+                  <circle cx="0" cy="0" r="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+                </g>
+
+                <!-- 銅線圈裡被磁力推著跑的 4 顆電寶寶 -->
+                <circle id="re-0" cx="306" cy="160" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="re-1" cx="210" cy="256" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="re-2" cx="114" cy="160" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="re-3" cx="210" cy="64" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+
+                <!-- 產生電之後：從電力出口沿電線送到你家 -->
+                <path d="M310 81 L335 60 L585 60" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="268" y="70" width="42" height="22" rx="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+                <text x="289" y="86" text-anchor="middle" font-size="13">⚡</text>
+                <text x="289" y="62" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="bold">電力出口</text>
+                <text x="460" y="46" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">⚡ 電寶寶排隊衝去你家！</text>
+                <circle id="pri-house-glow" cx="625" cy="60" r="46" fill="#fde047" opacity="0.2"/>
+                <rect x="585" y="22" width="80" height="78" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                <text x="625" y="62" text-anchor="middle" font-size="34">🏠</text>
+                <text x="625" y="90" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">送到你家</text>
+                <circle id="po-0" cx="310" cy="81" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="po-1" cx="310" cy="81" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="po-2" cx="310" cy="81" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="po-3" cx="310" cy="81" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="po-4" cx="310" cy="81" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle id="po-5" cx="310" cy="81" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+
+                <!-- 右側說明框 -->
+                <rect x="345" y="112" width="330" height="178" rx="20" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                <text x="510" y="140" text-anchor="middle" fill="#fde047" font-size="16" font-weight="900">✨ 磁鐵旋轉變出電的秘密！</text>
+                <text x="510" y="166" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">1. 中間的 N/S 大磁鐵轉圈圈</text>
+                <text x="510" y="188" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">2. 隱形磁力線掃過外面的銅線</text>
+                <text x="510" y="210" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">3. 藍色「電寶寶」被推著排隊跑！</text>
+                <text x="510" y="232" text-anchor="middle" fill="#facc15" font-size="13" font-weight="bold">4. 從「電力出口」沿電線送到你家！</text>
+                <text x="510" y="256" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">👉 轉得越快，送出去的電就越多！</text>
+                <text x="510" y="276" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold">🔁 磁極輪流經過，電流來回改變＝交流電</text>
+              </g>
+            </svg>
+            <div id="gen3dWrap" class="hidden relative w-full h-[270px] sm:h-[320px] rounded-xl overflow-hidden">
+              <div class="absolute left-2 bottom-1 z-10 text-[11px] text-slate-400 font-bold pointer-events-none">🖱️ 拖曳旋轉・滾輪縮放・點零件看說明</div>
+            </div>
+          </div>
+
+          <!-- 零件點選按鈕列 -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="selectGenPart('rotor')" data-part="rotor" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-900 border-2 border-amber-600 transition">🧲 磁鐵轉子</button>
+            <button onclick="selectGenPart('stator')" data-part="stator" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300 transition">🧵 銅線圈定子</button>
+            <button onclick="selectGenPart('shaft')" data-part="shaft" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300 transition">🥢 連接轉軸</button>
+            <button onclick="selectGenPart('bearing')" data-part="bearing" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300 transition">🛼 滾珠軸承</button>
+            <button onclick="selectGenPart('casing')" data-part="casing" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300 transition">🛡️ 散熱外殼</button>
+            <button onclick="selectGenPart('base')" data-part="base" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300 transition">🧱 鋼鐵底座</button>
+            <button onclick="selectGenPart('wire')" data-part="wire" class="gen-part-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300 transition">🔌 電力出口</button>
+          </div>
+
+          <!-- 動手轉轉看拉桿 ＋ 實驗桌燈泡電風扇 -->
+          <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-300 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-7 space-y-1.5">
+              <div class="flex justify-between items-center text-xs sm:text-sm font-black">
+                <span class="text-sky-950">🖐️ 動手轉轉看（調整轉速）：</span>
+                <span id="genRpmBadge" class="text-amber-600">🚲 騎腳踏車速度 (50%)</span>
+              </div>
+              <input type="range" id="genRpmSlider" min="0" max="100" value="50" class="w-full">
+              <div class="flex justify-between text-xs font-bold text-slate-500">
+                <span>🛑 停下來</span>
+                <span>🐢 慢慢轉</span>
+                <span>🚲 腳踏車</span>
+                <span>🚀 超級快</span>
+              </div>
+            </div>
+
+            <!-- 右側小燈泡與小電風扇回饋 -->
+            <div class="sm:col-span-5 bg-white p-3 rounded-2xl border-2 border-sky-300 space-y-2">
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="bg-amber-50 p-2 rounded-xl border border-amber-200">
+                  <div id="expBulbEmoji" class="text-2xl transition-all" style="filter: drop-shadow(0 0 14px #facc15);">💡</div>
+                  <div id="expBulbLabel" class="text-[11px] font-black text-amber-800 mt-0.5">亮晶晶！</div>
+                </div>
+                <div class="bg-sky-50 p-2 rounded-xl border border-sky-200">
+                  <div id="expFanEmoji" class="text-2xl inline-block">🌀</div>
+                  <div id="expFanLabel" class="text-[11px] font-black text-sky-800 mt-0.5">呼呼吹風！</div>
+                </div>
+              </div>
+              <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                <div id="expPowerBar" class="bg-gradient-to-r from-amber-400 to-emerald-500 h-full transition-all" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：零件故事卡 -->
+        <div class="lg:col-span-4 book-card-sky p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-500 text-white">零件小百科</span>
+              <span id="gen-part-emoji" class="text-3xl">🧲</span>
+            </div>
+            <h3 id="gen-part-title" class="text-xl font-black text-slate-800">磁鐵轉子（會轉圈圈的大磁鐵）</h3>
+            <div class="bg-white p-4 rounded-2xl border-2 border-sky-300 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div>
+                <span class="font-black text-sky-700">🔧 它是做什麼的？</span>
+                <p id="gen-part-desc" class="mt-1">它是發電機最中間的「旋轉主角」！上面裝著超級強力的 N 極（紅色）和 S 極（藍色）大磁鐵。當外面有力量推它轉圈圈時，它的磁力就會掃過周圍的銅線！</p>
+              </div>
+              <div class="pt-2.5 border-t-2 border-dashed border-sky-200">
+                <span class="font-black text-amber-600">💡 生活化比喻：</span>
+                <p id="gen-part-metaphor" class="mt-1">就像把一塊磁鐵快速推進、拉出銅線圈，連在線圈上的小燈或電流計就會閃一下！手搖手電筒裡就是這樣：磁鐵一直來回穿過線圈，隱形的磁力就把銅線裡的「電寶寶」推著跑喔！（磁鐵一定要動，不動就沒有電！）</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border-2 border-sky-300 text-center">
+            <div class="text-xs font-bold text-slate-500">小提示</div>
+            <div class="text-xs font-black text-sky-800 mt-0.5">點擊左邊發電機圖上的不同零件，就能聽它們的故事喔！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 2：♨️ 熱力發電家族（燒開水 vs. 噴射熱風） -->
+    <!-- =================================================================== -->
+    <section id="section-thermal" class="tab-section hidden space-y-6">
+      <div class="book-card-amber p-5 space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-black">
+          <span>♨️ 熱力發電大家族</span>
+          <span>煤・石油・天然氣・核能・地熱・生質能・沼氣</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800">都是靠「高溫能量」推動渦輪機帶動發電機，但分成「燒開水」和「一魚兩吃」兩小隊！</h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+          煤炭和石油會產生灰燼，所以要先在鍋爐裡<strong>燒開水（1重動力）</strong>，用高壓水蒸氣推動<strong>蒸汽渦輪機（像超多葉片的大風扇）</strong>再帶動發電機；而乾淨的天然氣和沼氣，可以直接像噴射機吹轉<strong>燃氣渦輪機</strong>，排出的熱氣還能順便燒開水，做到<strong>一魚兩吃發兩次電（2重動力）</strong>！
+        </p>
+      </div>
+
+      <!-- 兩大小隊燃料選擇鈕 -->
+      <div class="book-card p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- 燒開水小隊 -->
+          <div class="bg-orange-50 p-3 rounded-2xl border-2 border-orange-300 space-y-2">
+            <div class="text-xs font-black text-orange-800">🍵 燒開水小隊（高壓水蒸氣推動渦輪機 ➔ 1 台發電機）：</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="selectThermalFuel('coal_oil')" id="btn-fuel-coal_oil" class="th-fuel-btn px-3 py-1.5 rounded-xl text-xs font-black bg-orange-500 text-white border-2 border-orange-700 shadow">⚫ 煤炭與石油</button>
+              <button onclick="selectThermalFuel('nuclear')" id="btn-fuel-nuclear" class="th-fuel-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300">⚛️ 核能發電</button>
+              <button onclick="selectThermalFuel('geothermal')" id="btn-fuel-geothermal" class="th-fuel-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300">🌋 地熱發電</button>
+              <button onclick="selectThermalFuel('biomass')" id="btn-fuel-biomass" class="th-fuel-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300">🌿 枯樹葉生質能</button>
+            </div>
+          </div>
+
+          <!-- 噴射熱風＋燒開水小隊 -->
+          <div class="bg-sky-50 p-3 rounded-2xl border-2 border-sky-300 space-y-2">
+            <div class="text-xs font-black text-sky-900">🚀 噴射熱風＋燒開水小隊（一魚兩吃推 2 台發電機）：</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="selectThermalFuel('gas')" id="btn-fuel-gas" class="th-fuel-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300">🔥 天然氣（複循環）</button>
+              <button onclick="selectThermalFuel('biogas')" id="btn-fuel-biogas" class="th-fuel-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-2 border-slate-300">🐷 沼氣（便便變瓦斯）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側動畫舞台 -->
+        <div class="lg:col-span-8 book-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="th-stage-title" class="font-black text-orange-700 text-base sm:text-lg">⚫ 黑黑煤炭與石油：燒開水推動蒸汽渦輪機，帶動 1 號發電機！</h3>
+            <span id="th-mode-badge" class="px-3 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-800 border border-orange-300">🍵 單循環：1 台發電機亮燈</span>
+          </div>
+
+          <div class="w-full bg-slate-900 rounded-2xl border-4 border-slate-700 overflow-hidden p-2">
+            <svg id="thermalSvg" viewBox="0 0 700 300" class="w-full h-[260px] sm:h-[300px] select-none">
+              <!-- 模式 A：單循環（燒開水推動渦輪機帶動 1 台發電機） -->
+              <g id="svg-th-single">
+                <!-- 大水壺鍋爐 -->
+                <rect x="85" y="110" width="160" height="115" rx="22" fill="#334155" stroke="#94a3b8" stroke-width="4"/>
+                <rect x="95" y="155" width="140" height="60" rx="14" fill="#0284c7" opacity="0.8"/>
+                <text id="th-s-boiler-label" x="165" y="142" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="900">🫖 超級大水壺鍋爐</text>
+                <text id="th-s-flame-icon" x="165" y="255" text-anchor="middle" font-size="28">🔥🔥🔥</text>
+                <text id="th-s-fuel-label" x="165" y="282" text-anchor="middle" fill="#fdba74" font-size="12" font-weight="bold">燃燒煤炭與石油加熱</text>
+
+                <!-- 蒸氣輸送管 -->
+                <path d="M 190 110 L 190 78 L 410 78" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle id="th-s-steam1" cx="190" cy="100" r="6" fill="#ffffff"/>
+                <circle id="th-s-steam2" cx="270" cy="78" r="6" fill="#ffffff"/>
+                <circle id="th-s-steam3" cx="350" cy="78" r="6" fill="#ffffff"/>
+                <text x="295" y="60" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">💨 滾燙高壓水蒸氣</text>
+
+                <!-- 1 號蒸汽渦輪機 -->
+                <g transform="translate(435, 115)">
+                  <circle cx="0" cy="0" r="42" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                  <g id="th-s-turbine">
+                    <line x1="-32" y1="0" x2="32" y2="0" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="0" y1="-32" x2="0" y2="32" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="-22" y1="-22" x2="22" y2="22" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="-22" y1="22" x2="22" y2="-22" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <circle cx="0" cy="0" r="9" fill="#f59e0b"/>
+                </g>
+                <text x="435" y="175" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">⚙️ 蒸汽渦輪機</text>
+                <text x="435" y="191" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="bold">(像多葉片大風扇)</text>
+
+                <!-- 連接軸到 1 號發電機 -->
+                <rect x="477" y="109" width="55" height="12" fill="#94a3b8"/>
+                <text x="504" y="101" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">轉軸帶動</text>
+                <rect x="532" y="82" width="120" height="68" rx="14" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/>
+                <text x="592" y="112" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">⚡ 1 號發電機</text>
+                <text x="592" y="133" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="bold">💡 亮燈發電！</text>
+              </g>
+
+              <!-- 模式 B：複循環一魚兩吃（先噴熱風推 1 號渦輪機，餘熱再燒水推 2 號渦輪機） -->
+              <g id="svg-th-combined" class="hidden">
+                <!-- 燃燒室噴熱風 -->
+                <rect x="45" y="55" width="140" height="75" rx="16" fill="#7c2d12" stroke="#fb923c" stroke-width="3"/>
+                <text x="115" y="88" text-anchor="middle" fill="#fed7aa" font-size="13" font-weight="900">🚀 噴射燃燒室</text>
+                <text id="th-c-fuel-label" x="115" y="110" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold">天然氣噴出高溫熱風</text>
+
+                <!-- 熱風管路 -->
+                <line x1="185" y1="92" x2="315" y2="92" stroke="#fb923c" stroke-width="12"/>
+                <circle id="th-c-hotair1" cx="210" cy="92" r="5" fill="#fef08a"/>
+                <circle id="th-c-hotair2" cx="270" cy="92" r="5" fill="#fef08a"/>
+                <text x="250" y="75" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="bold">🔥 第1重：高溫燃氣</text>
+
+                <!-- 1 號燃氣渦輪機 ＋ 1 號發電機 -->
+                <g transform="translate(345, 92)">
+                  <circle cx="0" cy="0" r="30" fill="#1e293b" stroke="#fb923c" stroke-width="3"/>
+                  <g id="th-c-turb1">
+                    <line x1="-22" y1="0" x2="22" y2="0" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="0" y1="-22" x2="0" y2="22" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <text x="345" y="48" text-anchor="middle" fill="#fdba74" font-size="10" font-weight="bold">⚙️ 燃氣渦輪機</text>
+                <rect x="375" y="87" width="35" height="10" fill="#94a3b8"/>
+                <rect x="410" y="62" width="135" height="58" rx="12" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/>
+                <text x="477" y="88" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">⚡ 1 號發電機</text>
+                <text x="477" y="108" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">💡 第一次發電！</text>
+
+                <!-- 餘熱回收管往下進大水壺 -->
+                <path d="M 345 122 L 345 155 L 180 155 L 180 185" fill="none" stroke="#f97316" stroke-width="8" stroke-dasharray="8 4"/>
+                <text x="262" y="147" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="bold">♻️ 500°C 餘熱不浪費，拿來燒開水！</text>
+
+                <!-- 下方餘熱大水壺 -->
+                <rect x="115" y="185" width="130" height="80" rx="16" fill="#0369a1" stroke="#7dd3fc" stroke-width="3"/>
+                <text x="180" y="220" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">🫖 餘熱大水壺</text>
+                <text x="180" y="242" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">水煮滾變蒸氣！</text>
+
+                <!-- 蒸氣管推 2 號蒸汽渦輪機 -->
+                <line x1="245" y1="225" x2="395" y2="225" stroke="#e2e8f0" stroke-width="10"/>
+                <circle id="th-c-steam1" cx="280" cy="225" r="5" fill="#ffffff"/>
+                <circle id="th-c-steam2" cx="345" cy="225" r="5" fill="#ffffff"/>
+                <text x="320" y="210" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">💨 第2重：高壓水蒸氣</text>
+
+                <!-- 2 號蒸汽渦輪機 ＋ 2 號發電機 -->
+                <g transform="translate(425, 225)">
+                  <circle cx="0" cy="0" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                  <g id="th-c-turb2">
+                    <line x1="-22" y1="0" x2="22" y2="0" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="0" y1="-22" x2="0" y2="22" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <text x="425" y="272" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="bold">⚙️ 蒸汽渦輪機</text>
+                <rect x="455" y="220" width="35" height="10" fill="#94a3b8"/>
+                <rect x="490" y="195" width="145" height="58" rx="12" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>
+                <text x="562" y="221" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">⚡ 2 號發電機</text>
+                <text x="562" y="241" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">💡 第二次發電！</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 火力大小拉桿 -->
+          <div class="bg-orange-50 p-4 rounded-2xl border-2 border-orange-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="w-full sm:w-2/3 space-y-1">
+              <div class="flex justify-between text-xs sm:text-sm font-black">
+                <span id="th-slider-label" class="text-orange-950">🔥 調整加熱火力拉桿：</span>
+                <span id="th-power-label" class="text-orange-600">75%（超級猛火全速發電！）</span>
+              </div>
+              <input type="range" id="thermalPowerSlider" min="10" max="100" value="75" class="w-full">
+            </div>
+            <div class="w-full sm:w-1/3 bg-white p-3 rounded-2xl border-2 border-orange-300 text-center">
+              <div class="text-xs font-bold text-slate-500">發電燈泡狀態</div>
+              <div id="th-bulb-status" class="text-sm font-black text-amber-600 mt-1">💡 1 顆大燈泡超亮！</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側故事卡 -->
+        <div class="lg:col-span-4 book-card-amber p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="th-card-badge" class="px-3 py-1 rounded-full text-xs font-black bg-orange-500 text-white">🍵 燒開水小隊（單循環）</span>
+              <span id="th-card-emoji" class="text-3xl">⚫</span>
+            </div>
+            <h3 id="th-card-title" class="text-xl font-black text-slate-800">黑黑煤炭與石油</h3>
+            <div class="bg-white p-4 rounded-2xl border-2 border-orange-300 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div>
+                <span class="font-black text-orange-700">⚙️ 怎麼讓發電機轉動？</span>
+                <p id="th-card-desc" class="mt-1">煤炭（黑石頭）和石油（黑油）燃燒後會有灰燼，不能直接噴進精密渦輪機裡，所以要放進大水壺鍋爐裡點火燒水，用高壓水蒸氣吹動「蒸汽渦輪機（像超多葉片的大風扇）」，再由渦輪機帶動 1 號發電機旋轉發電！</p>
+              </div>
+              <div class="pt-2.5 border-t-2 border-dashed border-orange-200">
+                <span class="font-black text-emerald-700">🌍 地球媽媽小叮嚀：</span>
+                <p id="th-card-env" class="mt-1">燒煤炭和石油會產生較多二氧化碳（讓地球暖化發燒）和黑煙，所以電廠必須裝設超大型空氣濾網！</p>
+              </div>
+            </div>
+          </div>
+          <div id="th-tw-map" class="bg-white p-3 rounded-2xl border-2 border-orange-300"></div>
+          <div class="bg-white p-3 rounded-2xl border-2 border-orange-300 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-1">能量變身路線</div>
+            <div id="th-card-flow" class="text-xs font-black text-orange-800">點火燒水 ➡️ 高壓水蒸氣 ➡️ 吹轉蒸汽渦輪機 ➡️ 帶動 1 號發電機！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 3：🌬️ 大自然動力（風力・水力・海洋） -->
+    <!-- =================================================================== -->
+    <section id="section-fluid" class="tab-section hidden space-y-6">
+      <div class="book-card-sky p-5 space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-600 text-white text-xs font-black">
+          <span>🌬️ 大自然力量家族</span>
+          <span>不用燒火！沒有黑煙！借用風、河水與海浪的力量！</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800">大自然免費幫我們推風車，乾淨又環保！</h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+          既然發電機需要有人推它轉圈圈，何不直接請<strong>風精靈、水精靈和海浪寶寶</strong>來幫忙呢？點點看三種大自然能源，看看它們怎麼推轉發電機！
+        </p>
+      </div>
+
+      <!-- 三種大自然能源切換按鈕 -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="selectFluidMode('wind')" id="btn-fl-wind" class="fl-mode-btn bounce-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black bg-sky-500 text-white border-2 border-sky-700 shadow">💨 風力發電（變速齒輪箱）</button>
+        <button onclick="selectFluidMode('hydro')" id="btn-fl-hydro" class="fl-mode-btn bounce-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-300">💧 水力發電（水庫滑水道）</button>
+        <button onclick="selectFluidMode('ocean')" id="btn-fl-ocean" class="fl-mode-btn bounce-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-300">🌊 海洋能發電（海浪打氣筒）</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側動畫舞台 -->
+        <div class="lg:col-span-8 book-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="fl-stage-title" class="font-black text-sky-700 text-base sm:text-lg">💨 風力發電：風車頭頂「機艙」裡的齒輪箱把慢轉變快轉！</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">♻️ 零黑煙綠色能源</span>
+          </div>
+
+          <div class="w-full bg-slate-900 rounded-2xl border-4 border-slate-700 overflow-hidden p-2">
+            <svg id="fluidSvg" viewBox="0 0 700 300" class="w-full h-[260px] sm:h-[300px] select-none">
+              <!-- 模式 1：風力發電 -->
+              <g id="svg-fl-wind">
+                <!-- 塔柱 -->
+                <polygon points="185,280 205,130 225,130 245,280" fill="#cbd5e1"/>
+                <!-- 機艙外殼（透視） -->
+                <rect x="195" y="100" width="240" height="58" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                <text x="315" y="88" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">🏠 風車頭頂「機艙」內部透視</text>
+
+                <!-- 變速齒輪箱 -->
+                <rect x="235" y="110" width="65" height="38" rx="8" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                <text x="267" y="133" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="900">⚙️ 齒輪箱</text>
+
+                <!-- 發電機 -->
+                <rect x="325" y="110" width="95" height="38" rx="8" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2"/>
+                <text x="372" y="133" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">⚡ 發電機</text>
+
+                <!-- 旋轉風車葉片 -->
+                <g transform="translate(195, 129)">
+                  <g id="fl-wind-blades">
+                    <path d="M 0 0 L -8 -85 L 8 -85 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+                    <path d="M 0 0 L 74 42 L 66 55 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+                    <path d="M 0 0 L -74 42 L -66 55 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+                  </g>
+                  <circle cx="0" cy="0" r="14" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+                </g>
+
+                <!-- 風精靈吹風 -->
+                <text x="75" y="95" font-size="28">🌬️</text>
+                <path d="M 55 125 Q 105 115, 145 125" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 45 155 Q 95 145, 135 155" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+                <text x="540" y="125" text-anchor="middle" fill="#fde047" font-size="13" font-weight="bold">💡 齒輪箱加速後</text>
+                <text x="540" y="148" text-anchor="middle" fill="#fde047" font-size="13" font-weight="bold">發電機飛快變出電！</text>
+              </g>
+
+              <!-- 模式 2：水力發電 -->
+              <g id="svg-fl-hydro" class="hidden">
+                <!-- 高處水庫 -->
+                <rect x="40" y="45" width="180" height="95" rx="14" fill="#0284c7" stroke="#7dd3fc" stroke-width="3"/>
+                <text x="130" y="85" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">🏞️ 高山大水庫</text>
+                <text x="130" y="108" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">儲存滿滿的水精靈</text>
+
+                <!-- 水壩與滑水道水管 -->
+                <polygon points="220,45 270,255 40,255 40,140 220,140" fill="#475569"/>
+                <path d="M 210 115 L 365 215" fill="none" stroke="#38bdf8" stroke-width="24" stroke-linecap="round"/>
+                <text x="325" y="150" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">💦 水精靈衝下滑水道！</text>
+
+                <!-- 水輪機與發電機 -->
+                <g transform="translate(395, 225)">
+                  <circle cx="0" cy="0" r="36" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                  <g id="fl-hydro-wheel">
+                    <line x1="-28" y1="0" x2="28" y2="0" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="0" y1="-28" x2="0" y2="28" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <text x="395" y="280" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="bold">🎡 水輪機</text>
+
+                <!-- 垂直軸連到上方發電機 -->
+                <rect x="389" y="125" width="12" height="64" fill="#94a3b8"/>
+                <rect x="335" y="65" width="125" height="60" rx="14" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/>
+                <text x="397" y="92" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">⚡ 水力發電機</text>
+                <text x="397" y="112" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">💡 幾分鐘就能發電！</text>
+              </g>
+
+              <!-- 模式 3：海洋能發電 -->
+              <g id="svg-fl-ocean" class="hidden">
+                <!-- 波浪氣室建築 -->
+                <rect x="130" y="95" width="180" height="145" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+                <!-- 底部海水進出開口 -->
+                <rect x="125" y="195" width="20" height="42" fill="#0f172a"/>
+                <!-- 氣室內部上下起伏的海水 -->
+                <rect id="fl-ocean-water" x="134" y="175" width="172" height="62" rx="8" fill="#0284c7" opacity="0.85"/>
+                <!-- 外部大海 -->
+                <path d="M 20 190 Q 75 170, 130 190 L 130 265 L 20 265 Z" fill="#0369a1"/>
+                <text x="75" y="235" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="900">🌊 大海波浪</text>
+
+                <!-- 空氣推擠指示 -->
+                <text id="fl-ocean-arrow" x="220" y="140" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="900">⬆️ 海浪把空氣往上擠！</text>
+
+                <!-- 氣室頂部空氣通道與發電機 -->
+                <rect x="195" y="55" width="50" height="42" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+                <rect x="275" y="45" width="150" height="56" rx="14" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/>
+                <text x="350" y="70" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">🌀 空氣渦輪發電機</text>
+                <text x="350" y="90" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">💡 吸氣吐氣都能轉！</text>
+
+                <text x="535" y="155" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="bold">就像一台超大型「打氣筒」</text>
+                <text x="535" y="180" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="bold">海浪上下起伏就會吹轉空氣渦輪！</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 大自然能量拉桿 -->
+          <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="w-full sm:w-2/3 space-y-1">
+              <div class="flex justify-between text-xs sm:text-sm font-black">
+                <span id="fl-slider-label" class="text-sky-950">🌬️ 調整風力大小拉桿：</span>
+                <span id="fl-input-badge" class="text-sky-600">陣陣強風 (65%)</span>
+              </div>
+              <input type="range" id="fluidInputSlider" min="0" max="100" value="65" class="w-full">
+            </div>
+            <div class="w-full sm:w-1/3 bg-white p-3 rounded-2xl border-2 border-sky-300 text-center">
+              <div class="text-xs font-bold text-slate-500">發電能量星星</div>
+              <div id="fl-stars-badge" class="text-sm font-black text-amber-500 mt-1">⭐⭐⭐⭐</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側故事卡 -->
+        <div class="lg:col-span-4 book-card-sky p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="fl-card-badge" class="px-3 py-1 rounded-full text-xs font-black bg-cyan-600 text-white">空氣動能</span>
+              <span id="fl-card-emoji" class="text-3xl">💨</span>
+            </div>
+            <h3 id="fl-card-title" class="text-xl font-black text-slate-800">風力發電與變速齒輪箱</h3>
+            <div class="bg-white p-4 rounded-2xl border-2 border-sky-300 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div>
+                <span class="font-black text-sky-700">⚙️ 怎麼讓發電機轉動？</span>
+                <p id="fl-card-desc" class="mt-1">風吹過三片長長的葉片，讓大風車慢慢轉動。機艙裡裝了「變速齒輪箱」（就像變速腳踏車一樣！），能把慢轉放大變成超高速旋轉，讓發電機裡的大磁鐵飛快轉圈圈！</p>
+              </div>
+              <div class="pt-2.5 border-t-2 border-dashed border-sky-200">
+                <span class="font-black text-emerald-700">🌍 地球媽媽小叮嚀：</span>
+                <p id="fl-card-env" class="mt-1">風越強發電越多，但沒風時風車會休息。台灣西部海邊風很大，所以蓋了好多海上風力發電機喔！</p>
+              </div>
+            </div>
+          </div>
+          <div id="fl-tw-map" class="bg-white p-3 rounded-2xl border-2 border-sky-300"></div>
+          <div class="bg-white p-3 rounded-2xl border-2 border-sky-300 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-1">能量變身路線</div>
+            <div id="fl-card-flow" class="text-xs font-black text-sky-800">風吹葉片 ➡️ 齒輪箱加速 ➡️ 發電機變出電！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 4：☀️ 不用轉動發電機的太陽能（光電魔法） -->
+    <!-- =================================================================== -->
+    <section id="section-solar" class="tab-section hidden space-y-6">
+      <div class="book-card-yellow p-5 space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-300 text-yellow-950 text-xs font-black">
+          <span>☀️ 超特別的光電魔法家族</span>
+          <span>沒有磁鐵！沒有轉動發電機！完全安靜無聲！</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800">大驚奇！太陽能板不用轉動發電機，靜靜曬太陽就能變出電！</h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+          前面所有發電都要靠風車或渦輪推著大磁鐵轉圈圈，只有<strong>太陽能光電板</strong>最與眾不同！它裡面<strong>沒有磁鐵、沒有銅線圈、也沒有會轉動的發電機</strong>，而是靠太陽公公發射「陽光小精靈」撞醒晶片裡的電寶寶！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 book-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-amber-700 text-base sm:text-lg">☀️ 陽光小精靈撞醒「電寶寶」魔法實驗！</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-yellow-100 text-yellow-900 border border-yellow-300">🤫 安靜無聲・屋頂就能發電</span>
+          </div>
+
+          <div class="w-full bg-slate-900 rounded-2xl border-4 border-slate-700 overflow-hidden p-2">
+            <svg id="solarSvg" viewBox="0 0 700 310" class="w-full h-[270px] sm:h-[310px] select-none">
+              <!-- 太陽公公與光暈 -->
+              <circle id="solar-sun-glow" cx="95" cy="65" r="46" fill="#fde047" opacity="0.35"/>
+              <text id="solar-sun-emoji" x="95" y="80" text-anchor="middle" font-size="48">🌞</text>
+
+              <!-- 遮擋雲朵（陰天時出現） -->
+              <text id="solar-cloud-emoji" x="145" y="95" text-anchor="middle" font-size="46" opacity="0">☁️</text>
+
+              <!-- 藍色的太陽能矽晶片板 -->
+              <rect x="85" y="140" width="265" height="125" rx="18" fill="#1d4ed8" stroke="#93c5fd" stroke-width="4"/>
+              <!-- 晶片格子線 -->
+              <line x1="217" y1="140" x2="217" y2="265" stroke="#93c5fd" stroke-width="2" opacity="0.4"/>
+              <line x1="85" y1="202" x2="350" y2="202" stroke="#93c5fd" stroke-width="2" opacity="0.4"/>
+              <text x="217" y="288" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="900">🟦 太陽能矽晶片板（不會轉動喔！）</text>
+
+              <!-- 陽光小精靈射線與跳起來的電寶寶 -->
+              <g id="solar-particles">
+                <!-- 陽光小精靈（黃點） -->
+                <circle id="sp-1" cx="130" cy="110" r="6" fill="#fef08a"/>
+                <circle id="sp-2" cx="195" cy="110" r="6" fill="#fef08a"/>
+                <circle id="sp-3" cx="260" cy="110" r="6" fill="#fef08a"/>
+                <!-- 跳起來往右衝的電寶寶（亮藍點） -->
+                <circle id="se-1" cx="160" cy="202" r="7" fill="#38bdf8"/>
+                <circle id="se-2" cx="230" cy="202" r="7" fill="#38bdf8"/>
+                <circle id="se-3" cx="300" cy="202" r="7" fill="#38bdf8"/>
+              </g>
+              <text x="217" y="172" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="bold">✨ 陽光撞醒電寶寶跳起來！</text>
+
+              <!-- 直流電線 -> 變電箱魔法師（逆變器） -->
+              <path d="M 350 202 L 445 202" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>
+              <text x="397" y="190" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold">直流電</text>
+
+              <!-- 變電箱魔法師（逆變器） -->
+              <rect x="445" y="135" width="215" height="130" rx="18" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+              <text x="552" y="165" text-anchor="middle" fill="#fde047" font-size="14" font-weight="900">🧙‍♂️ 變電箱魔法師</text>
+              <text x="552" y="185" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">（逆變器：直流電 ➔ 家用交流電）</text>
+              <!-- 波浪線表示交流電 -->
+              <path id="solar-ac-wave" d="M 475 225 Q 495 200, 515 225 T 555 225 T 595 225 T 630 225" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+              <text x="552" y="252" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="bold">🏠 電視、冰箱、冷氣都能用囉！</text>
+            </svg>
+          </div>
+
+          <!-- 雲朵遮擋 / 大太陽拉桿 -->
+          <div class="bg-yellow-50 p-4 rounded-2xl border-2 border-yellow-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="w-full sm:w-2/3 space-y-1">
+              <div class="flex justify-between text-xs sm:text-sm font-black">
+                <span class="text-amber-950">🌤️ 雲朵遮擋 ／ 大太陽天氣拉桿：</span>
+                <span id="solar-weather-badge" class="text-amber-600">☀️ 晴空萬里大太陽 (85%)</span>
+              </div>
+              <input type="range" id="solarWeatherSlider" min="0" max="100" value="85" class="w-full">
+              <div class="flex justify-between text-xs font-bold text-slate-600">
+                <span>🌙 夜晚無陽光</span>
+                <span>☁️ 厚厚烏雲遮住</span>
+                <span>⛅ 多雲時晴</span>
+                <span>☀️ 艷陽高照</span>
+              </div>
+            </div>
+            <div class="w-full sm:w-1/3 bg-white p-3 rounded-2xl border-2 border-yellow-400 text-center">
+              <div class="text-xs font-bold text-slate-500">家裡電器使用狀態</div>
+              <div id="solar-home-badge" class="text-sm font-black text-emerald-600 mt-1">📺 電視冷氣全開！</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側故事卡 -->
+        <div class="lg:col-span-4 book-card-yellow p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-yellow-400 text-slate-900">光電魔法秘密</span>
+              <span class="text-3xl">✨</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800">太陽能板為什麼不用轉動發電機？</h3>
+            <div class="bg-white p-3.5 rounded-2xl border-2 border-yellow-300 space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div>
+                <span class="font-black text-amber-600">1. 陽光小精靈跳下來：</span>
+                <p>太陽公公射出無數個「陽光小精靈（光子）」，砰一聲撞進藍色的矽晶片裡面！</p>
+              </div>
+              <div class="pt-2 border-t border-dashed border-yellow-200">
+                <span class="font-black text-sky-600">2. 電寶寶被撞醒：</span>
+                <p>矽晶片裡原本在睡覺的「電寶寶（電子）」被撞醒後，排隊沿著電線往前跑！</p>
+              </div>
+              <div class="pt-2 border-t-2 border-dashed border-yellow-200">
+                <span class="font-black text-emerald-600">3. 變電箱魔法師（逆變器）：</span>
+                <p>剛跑出來的電是直直跑的「直流電」，必須經過變電箱魔法師變成「交流電」，才能給家裡的電器使用喔！</p>
+              </div>
+            </div>
+          </div>
+          <div id="so-tw-map" class="bg-white p-3 rounded-2xl border-2 border-yellow-400"></div>
+          <div class="bg-white p-3 rounded-2xl border-2 border-yellow-400 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-1">能量變身路線</div>
+            <div class="text-xs font-black text-amber-700">陽光小精靈 ➡️ 撞醒電寶寶 ➡️ 變電箱魔法師 ➡️ 家用電力！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 5：🏆 能源比一比＆闖關測驗 -->
+    <!-- =================================================================== -->
+    <section id="section-compare" class="tab-section hidden space-y-6">
+      <!-- 可愛圖鑑式十大能源比較表 -->
+      <div class="book-card p-5 space-y-4">
+        <div>
+          <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+            <span>📚</span> 十大發電方式超級圖鑑比較表
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">一張表看懂每種能源屬於哪個家族、推風車的幫手是誰！</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border-2 border-slate-300">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-sky-100 text-sky-950 border-b-2 border-slate-300">
+                <th class="p-3 font-black">發電名稱</th>
+                <th class="p-3 font-black">所屬大家族</th>
+                <th class="p-3 font-black">推動發電機的幫手</th>
+                <th class="p-3 font-black">環保與最大特色</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white font-medium text-slate-700">
+              <tr class="hover:bg-orange-50">
+                <td class="p-3 font-black text-orange-700">⚫ 燃煤 / 燃油火力</td>
+                <td class="p-3">♨️ 熱力發電（燒開水小隊）</td>
+                <td class="p-3 font-bold">🍵 1重：高壓水蒸氣推動蒸汽渦輪機</td>
+                <td class="p-3">隨時可發電，但黑煙與二氧化碳較多</td>
+              </tr>
+              <tr class="hover:bg-sky-50">
+                <td class="p-3 font-black text-sky-700">🔥 天然氣發電</td>
+                <td class="p-3">♨️ 熱力發電（噴射熱風小隊）</td>
+                <td class="p-3 font-black text-sky-700">🚀 2重：燃氣渦輪機＋蒸汽渦輪機</td>
+                <td class="p-3">一魚兩吃發兩次電，比煤炭乾淨很多！</td>
+              </tr>
+              <tr class="hover:bg-purple-50">
+                <td class="p-3 font-black text-purple-700">⚛️ 核能發電</td>
+                <td class="p-3">♨️ 熱力發電（燒開水小隊）</td>
+                <td class="p-3 font-bold">🍵 1重：高壓水蒸氣推動蒸汽渦輪機</td>
+                <td class="p-3">無黑煙無碳排，但核廢料需安全隔離保管</td>
+              </tr>
+              <tr class="hover:bg-rose-50">
+                <td class="p-3 font-black text-rose-700">🌋 地熱發電</td>
+                <td class="p-3">♨️ 熱力發電（燒開水小隊）</td>
+                <td class="p-3 font-bold">🍵 1重：地底天然蒸氣推動蒸汽渦輪機</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 地球 24 小時供熱，超穩定綠能</td>
+              </tr>
+              <tr class="hover:bg-emerald-50">
+                <td class="p-3 font-black text-emerald-700">🌿 生質能（枯枝果皮）</td>
+                <td class="p-3">♨️ 熱力發電（燒開水小隊）</td>
+                <td class="p-3 font-bold">🍵 1重：高壓水蒸氣推動蒸汽渦輪機</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 農林廢棄物變寶貝，碳排可循環吸收</td>
+              </tr>
+              <tr class="hover:bg-teal-50">
+                <td class="p-3 font-black text-teal-700">🐷 沼氣（動物便便廚餘）</td>
+                <td class="p-3">♨️ 熱力發電（噴射熱風小隊）</td>
+                <td class="p-3 font-black text-teal-700">🚀 沼氣燃燒推動引擎／燃氣渦輪機，大型設備可再回收餘熱發電</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 農場便便發酵變瓦斯，減少臭味又發電</td>
+              </tr>
+              <tr class="hover:bg-sky-50">
+                <td class="p-3 font-black text-sky-700">💨 風力發電</td>
+                <td class="p-3">🌬️ 大自然力量家族</td>
+                <td class="p-3 font-bold">🍃 風吹風車葉片＋齒輪箱加速</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 零黑煙、海上風力最穩定</td>
+              </tr>
+              <tr class="hover:bg-blue-50">
+                <td class="p-3 font-black text-blue-700">💧 水力發電</td>
+                <td class="p-3">🌬️ 大自然力量家族</td>
+                <td class="p-3 font-bold">💦 高處水庫水流衝轉水輪機</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 零黑煙、開水門幾分鐘就能發電</td>
+              </tr>
+              <tr class="hover:bg-cyan-50">
+                <td class="p-3 font-black text-cyan-700">🌊 海洋能發電</td>
+                <td class="p-3">🌬️ 大自然力量家族</td>
+                <td class="p-3 font-bold">🌊 海浪打氣筒推動空氣渦輪機</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 零黑煙、海島國家未來藍色寶藏</td>
+              </tr>
+              <tr class="hover:bg-yellow-50">
+                <td class="p-3 font-black text-amber-600">☀️ 太陽能光電</td>
+                <td class="p-3">☀️ 光電魔法家族</td>
+                <td class="p-3 font-black text-amber-700">🚫 完全不用渦輪機與轉動發電機！</td>
+                <td class="p-3 text-emerald-700 font-bold">♻️ 安靜無聲、屋頂曬太陽就能發電</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5 題小學生互動闖關測驗 -->
+      <div class="book-card-emerald p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+              <span>🎯</span> 小小發電工程師闖關測驗（共 5 題）
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600">完成 5 題挑戰就能輸入名字，領取專屬榮譽獎狀喔！</p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-white border-2 border-emerald-400 text-sm font-black text-emerald-800">
+            星星獎勵：<span id="quiz-score" class="text-amber-500 text-lg">0</span> / <span id="quiz-total">5</span> ⭐
+          </div>
+        </div>
+
+        <div id="quiz-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 題目由 JavaScript 動態渲染 -->
+        </div>
+
+        <!-- 過關輸入名字領獎狀區 -->
+        <div id="cert-section" class="hidden bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 p-6 rounded-3xl border-4 border-amber-400 text-center space-y-4 shadow-lg">
+          <div class="text-5xl animate-star">🏆🎖️⚡</div>
+          <h4 class="text-2xl font-black text-amber-950">太厲害了！你完成了全部 5 題大挑戰！</h4>
+          
+          <!-- 輸入姓名表單 -->
+          <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-2 justify-center">
+            <input type="text" id="kidNameInput" placeholder="請輸入你的名字（例如：王小明）" maxlength="12" class="px-4 py-2.5 rounded-2xl border-2 border-amber-400 bg-white text-slate-800 font-bold text-sm focus:outline-none focus:border-sky-500 text-center">
+            <button onclick="generateCertificate()" class="bounce-btn px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-black text-sm shadow">
+              ✨ 印出我的獎狀！
+            </button>
+          </div>
+
+          <!-- 專屬電子獎狀卡片 -->
+          <div id="cert-card" class="max-w-lg mx-auto bg-white p-6 rounded-3xl border-4 border-double border-amber-500 shadow-md space-y-2">
+            <div class="text-xs font-black text-amber-600 tracking-widest">★ 小小發電廠大冒險 榮譽認證 ★</div>
+            <div class="text-xl sm:text-2xl font-black text-slate-800">
+              頒發給：<span id="cert-student-name" class="text-sky-600 underline decoration-amber-400">小小工程師</span>
+            </div>
+            <p id="cert-score-summary" class="text-sm font-bold text-slate-700 leading-relaxed">
+              在能源大挑戰中獲得 5 顆星星，成功掌握磁鐵發電、一魚兩吃複循環與綠色能源的秘密！
+            </p>
+            <div class="pt-2 flex justify-center gap-3 text-2xl">
+              <span>🧲</span><span>♨️</span><span>🌬️</span><span>☀️</span>
+            </div>
+          </div>
+
+          <button onclick="resetQuiz()" class="bounce-btn px-4 py-2 rounded-xl bg-amber-500 text-white font-black text-xs shadow">
+            🔄 重新挑戰一次
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t-4 border-sky-300 py-4 px-4 text-center text-xs sm:text-sm font-bold text-slate-600">
+    <p>⚡ 小小發電廠大冒險 • 珍惜每一度電，隨手關燈愛護地球媽媽！ 🌍</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JavaScript 互動邏輯與動畫控制 -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. 狀態儲存
+    // =========================================================================
+    const appState = {
+      activeTab: 'generator',
+      // 分頁 1：發電機
+      genView: 'cutaway', // 'exterior' | 'cutaway' | 'principle'
+      genPart: 'rotor',
+      genSpeed: 50,
+      genAngle: 0,
+      fanAngle: 0,
+
+      // 分頁 2：熱力發電
+      thermalFuel: 'coal_oil',
+      thermalPower: 75,
+      thAngle: 0,
+
+      // 分頁 3：大自然推風車
+      fluidMode: 'wind',
+      fluidPower: 65,
+      flAngle: 0,
+
+      // 分頁 4：太陽能
+      solarWeather: 85,
+      solarPhase: 0
+    };
+
+    // =========================================================================
+    // 2. 分頁切換
+    // =========================================================================
+    function switchMainTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`section-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-500', 'text-white', 'border-sky-700', 'shadow-[0_4px_0_#0369a1]', 'font-black');
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'font-bold');
+      });
+
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'font-bold');
+      activeBtn.classList.add('bg-sky-500', 'text-white', 'border-sky-700', 'shadow-[0_4px_0_#0369a1]', 'font-black');
+    }
+
+    // =========================================================================
+    // 3. 分頁 1：發電機視角、零件故事卡與轉速控制
+    // =========================================================================
+    const genPartStories = {
+      rotor: {
+        emoji: '🧲',
+        title: '磁鐵轉子（會轉圈圈的大磁鐵）',
+        desc: '它是發電機最中間的「旋轉主角」！上面裝著超級強力的 N 極（紅色）和 S 極（藍色）大磁鐵。當外面有力量推它轉圈圈時，它的磁力就會掃過周圍的銅線！',
+        metaphor: '就像把一塊磁鐵快速推進、拉出銅線圈，連在線圈上的小燈或電流計就會閃一下！手搖手電筒裡就是這樣：磁鐵一直來回穿過線圈，隱形的磁力就把銅線裡的「電寶寶」推著跑喔！（磁鐵一定要動，不動就沒有電！）'
+      },
+      stator: {
+        emoji: '🧵',
+        title: '銅線圈定子（亮晶晶的高速公路）',
+        desc: '定子固定在發電機裡面「不會動」，上面纏繞著一圈又一圈亮晶晶的紅銅線！當中間的大磁鐵一直旋轉時，銅線裡就會感應出滿滿的電力！磁鐵的 N 極、S 極輪流經過銅線，電流方向也會來回改變，這種來回跑的電叫做「交流電」，家裡插座的電就是交流電喔！',
+        metaphor: '銅線就像「電寶寶的高速公路」，磁鐵每轉一圈，就會推著一批電寶寶衝出門去你家！'
+      },
+      shaft: {
+        emoji: '🥢',
+        title: '連接轉軸（傳遞力量的堅固棒子）',
+        desc: '這根粗粗的鋼鐵棒穿過發電機的中心，左邊連著「外部動力渦輪」（可能是風車、水車或蒸氣渦輪），中間連著大磁鐵。渦輪被風、水或蒸氣推著轉動時，轉軸就會把力量傳進來帶著磁鐵一起轉！',
+        metaphor: '就像竹蜻蜓中間的那根小竹棒，雙手搓動竹棒，上面的葉片就會跟著飛快旋轉！'
+      },
+      bearing: {
+        emoji: '🛼',
+        title: '滾珠軸承（像溜冰鞋輪子的滑溜溜秘密）',
+        desc: '安裝在轉軸左右兩端（轉軸穿過外殼的地方）、包住轉軸的環形零件，裡面裝著好多顆圓滾滾的小鋼珠並塗滿潤滑油，能支撐重重的大磁鐵，讓轉軸轉起來超級滑順不會卡住！',
+        metaphor: '跟直排輪、溜冰鞋輪子裡面的「培林（滾珠軸承）」一模一樣喔！有了它才能轉得又快又順！'
+      },
+      casing: {
+        emoji: '🛡️',
+        title: '堅固外殼與散熱片',
+        desc: '發電機穿的鋼鐵盔甲，保護裡面的磁鐵和銅線不被灰塵雨水弄壞。外殼上面一條一條突起的金屬片叫做「散熱片」，可以增加散熱的面積，幫努力工作發熱的發電機散熱！',
+        metaphor: '就像我們跑步流汗需要吹電風扇涼快一下，發電機也要靠散熱片才不會太熱喔！'
+      },
+      base: {
+        emoji: '🧱',
+        title: '堅固鋼鐵底座',
+        desc: '發電機在高速旋轉時力量非常大，必須用厚重的鋼鐵底座與螺絲牢牢鎖在地面上，才不會搖晃震動！',
+        metaphor: '就像蓋房子要先打好穩固的地基，發電機才能安安穩穩地工作好幾十年！'
+      },
+      wire: {
+        emoji: '🔌',
+        title: '電力輸出盒與高壓電線',
+        desc: '發電機變出來的電力會集中送到頂部的接線盒，再透過粗粗的高壓電線與變電所，一路送到學校、醫院和你的家裡！',
+        metaphor: '就像自來水管把水送到家裡的水龍頭，電線則是把電寶寶送到家裡的插座！'
+      }
+    };
+
+    function setGenViewMode(mode) {
+      appState.genView = mode;
+      document.querySelectorAll('.gen-view-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-500', 'text-white', 'shadow', 'font-black');
+        btn.classList.add('text-slate-600', 'hover:bg-sky-50', 'font-bold');
+      });
+      const activeBtn = document.getElementById(`btn-gen-${mode}`);
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-sky-50', 'font-bold');
+      activeBtn.classList.add('bg-sky-500', 'text-white', 'shadow', 'font-black');
+
+      const machineGrp = document.getElementById('svg-gen-machine');
+      const principleGrp = document.getElementById('svg-gen-principle');
+      const extGrp = document.getElementById('svg-exterior-only');
+      const cutGrp = document.getElementById('svg-cutaway-interior');
+      const caption = document.getElementById('gen-view-caption');
+
+      if (mode === 'exterior') {
+        machineGrp.classList.remove('hidden');
+        principleGrp.classList.add('hidden');
+        extGrp.classList.remove('hidden');
+        cutGrp.classList.add('hidden');
+        caption.textContent = '👀 外觀模式：看看發電機堅固的外殼、散熱片和電力出口！';
+      } else if (mode === 'cutaway') {
+        machineGrp.classList.remove('hidden');
+        principleGrp.classList.add('hidden');
+        extGrp.classList.add('hidden');
+        cutGrp.classList.remove('hidden');
+        caption.textContent = '🔍 透視模式：點點看圖上的零件或下方按鈕，認識發電機內部構造！';
+      } else {
+        machineGrp.classList.add('hidden');
+        principleGrp.classList.remove('hidden');
+        caption.textContent = '⚡ 電磁感應原理：觀察大磁鐵旋轉切割磁力線，喚醒銅線圈裡的電寶寶！';
+      }
+    }
+
+    function selectGenPart(partKey) {
+      appState.genPart = partKey;
+      const story = genPartStories[partKey] || genPartStories.rotor;
+      document.getElementById('gen-part-emoji').textContent = story.emoji;
+      document.getElementById('gen-part-title').textContent = story.title;
+      document.getElementById('gen-part-desc').textContent = story.desc;
+      document.getElementById('gen-part-metaphor').textContent = story.metaphor;
+
+      document.querySelectorAll('.gen-part-btn').forEach(btn => {
+        if (btn.dataset.part === partKey) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-300', 'font-bold');
+          btn.classList.add('bg-amber-400', 'text-slate-900', 'border-amber-600', 'font-black');
+        } else {
+          btn.classList.remove('bg-amber-400', 'text-slate-900', 'border-amber-600', 'font-black');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-300', 'font-bold');
+        }
+      });
+    }
+
+    document.getElementById('genRpmSlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      appState.genSpeed = val;
+
+      const badge = document.getElementById('genRpmBadge');
+      const bulb = document.getElementById('expBulbEmoji');
+      const bulbLbl = document.getElementById('expBulbLabel');
+      const fanLbl = document.getElementById('expFanLabel');
+      const bar = document.getElementById('expPowerBar');
+
+      bar.style.width = `${val}%`;
+
+      if (val === 0) {
+        badge.textContent = '🛑 停下來了 (0%)';
+        bulb.style.filter = 'grayscale(100%) opacity(0.35)';
+        bulbLbl.textContent = '沒有電暗暗的';
+        fanLbl.textContent = '停下來休息';
+      } else if (val < 35) {
+        badge.textContent = `🐢 慢慢轉 (${val}%)`;
+        bulb.style.filter = 'drop-shadow(0 0 6px #fde047)';
+        bulbLbl.textContent = '微微發亮！';
+        fanLbl.textContent = '微風輕輕吹';
+      } else if (val < 75) {
+        badge.textContent = `🚲 騎腳踏車速度 (${val}%)`;
+        bulb.style.filter = 'drop-shadow(0 0 14px #facc15)';
+        bulbLbl.textContent = '亮晶晶！';
+        fanLbl.textContent = '呼呼吹風！';
+      } else {
+        badge.textContent = `🚀 超級快 (${val}%)`;
+        bulb.style.filter = 'drop-shadow(0 0 24px #f59e0b) brightness(1.25)';
+        bulbLbl.textContent = '超級無敵亮！';
+        fanLbl.textContent = '陣陣強風吹！';
+      }
+    });
+
+    // =========================================================================
+    // 4. 分頁 2：熱力發電兩大小隊切換
+    // =========================================================================
+    const thermalFuelStories = {
+      coal_oil: {
+        mode: 'single',
+        stageTitle: '⚫ 黑黑煤炭與石油：燒開水推動蒸汽渦輪機，帶動 1 號發電機！',
+        badgeText: '🍵 燒開水小隊（單循環）',
+        emoji: '⚫',
+        title: '黑黑煤炭與石油',
+        desc: '煤炭（黑石頭）和石油（黑油）燃燒後會有灰燼，不能直接噴進精密渦輪機裡，所以要放進大水壺鍋爐裡點火燒水，用高壓水蒸氣吹動「蒸汽渦輪機（像超多葉片的大風扇）」，再由渦輪機帶動 1 號發電機旋轉發電！',
+        env: '燒煤炭和石油會產生較多二氧化碳（讓地球暖化發燒）和黑煙，所以電廠必須裝設超大型空氣濾網！',
+        flow: '點火燒水 ➡️ 高壓水蒸氣 ➡️ 吹轉蒸汽渦輪機 ➡️ 帶動 1 號發電機！',
+        flameIcon: '🔥🔥🔥',
+        fuelLabel: '燃燒煤炭與石油加熱'
+      },
+      nuclear: {
+        mode: 'single',
+        stageTitle: '⚛️ 核能小精靈：燃料棒發熱煮開水，推動蒸汽渦輪機發電！',
+        badgeText: '🍵 燒開水小隊（單循環）',
+        emoji: '⚛️',
+        title: '核能小精靈（鈾燃料棒）',
+        desc: '核能電廠不燒煤炭，而是讓「鈾燃料棒」進行核分裂產生超級巨大的熱量，隔著安全水管把水煮滾變成高壓水蒸氣，吹動「蒸汽渦輪機」再帶動 1 號發電機發電！',
+        env: '完全沒有黑煙和二氧化碳，但用完的燃料棒具有放射線，必須穿厚厚的防護牆（圍阻體）小心保管喔！',
+        flow: '核分裂發熱 ➡️ 煮開水變蒸氣 ➡️ 吹轉蒸汽渦輪機 ➡️ 帶動 1 號發電機！',
+        flameIcon: '⚛️✨⚛️',
+        fuelLabel: '鈾燃料棒發熱煮水'
+      },
+      geothermal: {
+        mode: 'single',
+        stageTitle: '🌋 地心大暖爐（地熱）：借用地球媽媽的蒸氣推動渦輪機！',
+        badgeText: '🍵 燒開水小隊（單循環）',
+        emoji: '🌋',
+        title: '地心大暖爐（地熱發電）',
+        desc: '地球地底下其實是一顆熱呼呼的大火球！工程師在火山或溫泉區鑽深井，把地底滾燙的熱水與蒸氣抽上來，直接吹動「蒸汽渦輪機」帶動 1 號發電機發電！',
+        env: '不管晴天雨天、白天晚上，地球媽媽 24 小時都有熱氣，用完的熱水還會送回地底下循環，超級環保！',
+        flow: '地底岩漿熱氣 ➡️ 抽出高溫蒸氣 ➡️ 吹轉蒸汽渦輪機 ➡️ 帶動 1 號發電機！',
+        flameIcon: '🌋♨️🌋',
+        fuelLabel: '地球媽媽地底熱氣'
+      },
+      biomass: {
+        mode: 'single',
+        stageTitle: '🌿 枯樹葉與果皮（生質能）：燃燒煮水推動蒸汽渦輪機！',
+        badgeText: '🍵 燒開水小隊（單循環）',
+        emoji: '🌿',
+        title: '枯樹葉與果皮（生質能）',
+        desc: '農夫修剪下來的枯樹枝、稻草、甘蔗渣或木屑顆粒，集中放進鍋爐裡燃燒把水煮滾，用高壓水蒸氣吹動「蒸汽渦輪機」帶動 1 號發電機發電！',
+        env: '植物長大時會吸收二氧化碳，所以把枯枝拿來發電能讓資源循環再利用，減少垃圾堆積！',
+        flow: '燃燒樹枝果皮 ➡️ 煮水變蒸氣 ➡️ 吹轉蒸汽渦輪機 ➡️ 帶動 1 號發電機！',
+        flameIcon: '🌿🔥🪵',
+        fuelLabel: '燃燒枯樹葉與木屑顆粒'
+      },
+      gas: {
+        mode: 'combined',
+        stageTitle: '🔥 天然氣（超聰明雙重發電）：燃氣渦輪＋蒸汽渦輪一魚兩吃！',
+        badgeText: '🚀 噴射熱風＋燒開水小隊（2重動力）',
+        emoji: '🔥',
+        title: '天然氣（超聰明一魚兩吃複循環）',
+        desc: '天然氣是很乾淨的瓦斯氣體，點火後直接像噴射機吹轉「1 號燃氣渦輪機」帶動發電機發第一次電；排出的 500°C 熱氣還不浪費，導進大水壺燒開水再吹轉「2 號蒸汽渦輪機」發第二次電！',
+        env: '因為一魚兩吃發了兩次電，發電效率超高！而且燃燒後幾乎沒有黑煙，碳排放只有燃煤的一半喔！',
+        flow: '高溫燃氣推 1 號渦輪發電 ➡️ 餘熱燒水推 2 號渦輪再發電！',
+        fuelLabel: '天然氣噴出高溫燃氣'
+      },
+      biogas: {
+        mode: 'combined',
+        stageTitle: '🐷 沼氣（農場乾淨瓦斯）：動物便便變瓦斯推動渦輪機！',
+        badgeText: '🚀 噴射熱風＋燒開水小隊（2重動力）',
+        emoji: '🐷',
+        title: '沼氣（農場變廢為寶乾淨瓦斯）',
+        desc: '養豬場、養牛場的動物便便和廚餘，放進密閉大桶子發酵後會產生可燃燒的「沼氣（甲烷）」，過濾乾淨後就能像天然氣一樣燃燒，推動「沼氣引擎或燃氣渦輪機」發電；大型設備還能回收餘熱燒水再發一次電（小型農場多半只用引擎發電）！',
+        env: '原本臭臭的便便不再污染河川，反而變成農場自己的免費電力，真是變廢為寶的環保英雄！',
+        flow: '便便發酵變沼氣 ➡️ 燃燒推動引擎或渦輪機 ➡️ 餘熱還能燒水再發電！',
+        fuelLabel: '農場沼氣噴出高溫燃氣'
+      }
+    };
+
+    function selectThermalFuel(fuelKey) {
+      appState.thermalFuel = fuelKey;
+      const data = thermalFuelStories[fuelKey];
+
+      // 更新按鈕樣式
+      document.querySelectorAll('.th-fuel-btn').forEach(btn => {
+        btn.classList.remove('bg-orange-500', 'bg-sky-600', 'text-white', 'border-orange-700', 'border-sky-800', 'shadow', 'font-black');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-300', 'font-bold');
+      });
+      const activeBtn = document.getElementById(`btn-fuel-${fuelKey}`);
+      activeBtn.classList.remove('bg-slate-100', 'bg-white', 'text-slate-700', 'border-slate-300', 'border-sky-300', 'font-bold');
+      if (data.mode === 'combined') {
+        activeBtn.classList.add('bg-sky-600', 'text-white', 'border-sky-800', 'shadow', 'font-black');
+      } else {
+        activeBtn.classList.add('bg-orange-500', 'text-white', 'border-orange-700', 'shadow', 'font-black');
+      }
+
+      // 切換 SVG 單循環 / 複循環群組
+      const singleSvg = document.getElementById('svg-th-single');
+      const combSvg = document.getElementById('svg-th-combined');
+      if (data.mode === 'combined') {
+        singleSvg.classList.add('hidden');
+        combSvg.classList.remove('hidden');
+        document.getElementById('th-c-fuel-label').textContent = data.fuelLabel;
+        document.getElementById('th-mode-badge').textContent = '🚀 複循環一魚兩吃：2 台發電機一起亮燈！';
+        document.getElementById('th-mode-badge').className = 'px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-900 border border-sky-400';
+        document.getElementById('th-bulb-status').textContent = '💡💡 2 顆大燈泡一起超亮！';
+      } else {
+        singleSvg.classList.remove('hidden');
+        combSvg.classList.add('hidden');
+        document.getElementById('th-s-flame-icon').textContent = data.flameIcon;
+        document.getElementById('th-s-fuel-label').textContent = data.fuelLabel;
+        const isGeo = fuelKey === 'geothermal';
+        document.getElementById('th-s-boiler-label').textContent = isGeo ? '🕳️ 地底蒸氣井（直接冒出蒸氣）' : '🫖 超級大水壺鍋爐';
+        document.getElementById('th-slider-label').textContent = isGeo ? '♨️ 調整地底蒸氣大小拉桿：' : '🔥 調整加熱火力拉桿：';
+        document.getElementById('th-mode-badge').textContent = '🍵 單循環：1 台發電機亮燈';
+        document.getElementById('th-mode-badge').className = 'px-3 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-800 border border-orange-300';
+        document.getElementById('th-bulb-status').textContent = '💡 1 顆大燈泡超亮！';
+      }
+
+      // 更新故事卡文字
+      document.getElementById('th-stage-title').textContent = data.stageTitle;
+      document.getElementById('th-card-badge').textContent = data.badgeText;
+      document.getElementById('th-card-emoji').textContent = data.emoji;
+      document.getElementById('th-card-title').textContent = data.title;
+      document.getElementById('th-card-desc').textContent = data.desc;
+      document.getElementById('th-card-env').textContent = data.env;
+      document.getElementById('th-card-flow').textContent = data.flow;
+      renderTwMap('th-tw-map', TW_DATA[fuelKey]);
+    }
+
+    document.getElementById('thermalPowerSlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      appState.thermalPower = val;
+      const desc = val < 40 ? '小火慢煮' : (val < 75 ? '猛火滾水冒蒸氣！' : '超級猛火全速發電！');
+      document.getElementById('th-power-label').textContent = `${val}%（${desc}）`;
+    });
+
+    // =========================================================================
+    // 5. 分頁 3：大自然推風車切換
+    // =========================================================================
+    const fluidStories = {
+      wind: {
+        stageTitle: '💨 風力發電：風車頭頂「機艙」裡的齒輪箱把慢轉變快轉！',
+        sliderLabel: '🌬️ 調整風力大小拉桿：',
+        badge: '空氣動能',
+        emoji: '💨',
+        title: '風力發電與變速齒輪箱',
+        desc: '風吹過三片長長的葉片，讓大風車慢慢轉動。機艙裡裝了「變速齒輪箱」（就像變速腳踏車一樣！），能把慢轉放大變成超高速旋轉，讓發電機裡的大磁鐵飛快轉圈圈！（也有不需要齒輪箱的新型風機喔！）',
+        env: '風越強發電越多，但沒風時風車會休息。台灣西部海邊風很大，所以蓋了好多海上風力發電機喔！',
+        flow: '風吹葉片 ➡️ 齒輪箱加速 ➡️ 發電機變出電！'
+      },
+      hydro: {
+        stageTitle: '💧 水力發電：水精靈從高高水庫衝下滑水道推水輪機！',
+        sliderLabel: '💧 調整水門水量拉桿：',
+        badge: '水流位能',
+        emoji: '💧',
+        title: '水力發電（水庫滑水道）',
+        desc: '人們在山谷蓋高高的水壩把河水存起來，打開水門後，水精靈就像溜超快滑水道一樣往下衝，用力撞擊底下的「水輪機」葉片，直接帶著上面的發電機轉圈圈！',
+        env: '水力發電啟動超級快，一開水門幾分鐘就能發電！而且水用完會流回河川，一點都不會浪費！',
+        flow: '高處水庫沖水 ➡️ 衝轉水輪機 ➡️ 帶動發電機！'
+      },
+      ocean: {
+        stageTitle: '🌊 海洋能發電：海浪上下拍打，就像大型打氣筒！',
+        sliderLabel: '🌊 調整海浪波浪拉桿：',
+        badge: '海洋能量',
+        emoji: '🌊',
+        title: '海洋能發電（海浪打氣筒）',
+        desc: '大海每天都在漲退潮、海浪也一直拍打海岸！科學家在海邊蓋了「波浪氣室」，海浪湧進來把裡面的空氣往上擠，海浪退去時把空氣吸回來，就像大型打氣筒一樣吹動「空氣渦輪機」帶動發電機！（漲退潮和黑潮海流則是用別的方式發電喔！）',
+        env: '台灣四面環海，旁邊還有強勁的「黑潮」海流，海洋能是未來很有潛力的藍色寶藏能源喔！',
+        flow: '海浪上下起伏 ➡️ 擠壓空氣流動 ➡️ 吹轉空氣渦輪機發電！'
+      }
+    };
+
+    function selectFluidMode(mode) {
+      appState.fluidMode = mode;
+      const data = fluidStories[mode];
+
+      document.querySelectorAll('.fl-mode-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-500', 'text-white', 'border-sky-700', 'shadow', 'font-black');
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'font-bold');
+      });
+      const activeBtn = document.getElementById(`btn-fl-${mode}`);
+      activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'font-bold');
+      activeBtn.classList.add('bg-sky-500', 'text-white', 'border-sky-700', 'shadow', 'font-black');
+
+      document.getElementById('svg-fl-wind').classList.toggle('hidden', mode !== 'wind');
+      document.getElementById('svg-fl-hydro').classList.toggle('hidden', mode !== 'hydro');
+      document.getElementById('svg-fl-ocean').classList.toggle('hidden', mode !== 'ocean');
+
+      document.getElementById('fl-stage-title').textContent = data.stageTitle;
+      document.getElementById('fl-slider-label').textContent = data.sliderLabel;
+      document.getElementById('fl-card-badge').textContent = data.badge;
+      document.getElementById('fl-card-emoji').textContent = data.emoji;
+      document.getElementById('fl-card-title').textContent = data.title;
+      document.getElementById('fl-card-desc').textContent = data.desc;
+      document.getElementById('fl-card-env').textContent = data.env;
+      document.getElementById('fl-card-flow').textContent = data.flow;
+      renderTwMap('fl-tw-map', TW_DATA[mode]);
+      updateFluidLabels();
+    }
+
+    function updateFluidLabels() {
+      const val = appState.fluidPower;
+      const badge = document.getElementById('fl-input-badge');
+      const stars = document.getElementById('fl-stars-badge');
+      if (val === 0) {
+        badge.textContent = '休息中 😴 (0%)';
+        stars.textContent = '💤 0 顆星';
+      } else {
+        const w = { wind: ['微風', '陣陣強風', '強風全速運轉'], hydro: ['小水流', '大水流', '洪水般全速衝'], ocean: ['小浪', '大浪', '巨浪全速起伏'] }[appState.fluidMode];
+        const desc = val < 40 ? w[0] : (val < 75 ? w[1] : w[2]);
+        badge.textContent = `${desc} (${val}%)`;
+        stars.textContent = '⭐'.repeat(Math.max(1, Math.ceil(val / 20)));
+      }
+    }
+
+    document.getElementById('fluidInputSlider').addEventListener('input', (e) => {
+      appState.fluidPower = parseInt(e.target.value, 10);
+      updateFluidLabels();
+    });
+
+    // =========================================================================
+    // 6. 分頁 4：太陽能天氣拉桿控制
+    // =========================================================================
+    document.getElementById('solarWeatherSlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      appState.solarWeather = val;
+
+      const badge = document.getElementById('solar-weather-badge');
+      const homeBadge = document.getElementById('solar-home-badge');
+      const sunEmoji = document.getElementById('solar-sun-emoji');
+      const cloudEmoji = document.getElementById('solar-cloud-emoji');
+      const sunGlow = document.getElementById('solar-sun-glow');
+
+      if (val === 0) {
+        badge.textContent = '🌙 夜晚無陽光 (0%)';
+        homeBadge.textContent = '🔌 改用電網的電！';
+        homeBadge.className = 'text-sm font-black text-slate-500 mt-1';
+        sunEmoji.textContent = '🌙';
+        cloudEmoji.setAttribute('opacity', '0');
+        sunGlow.setAttribute('opacity', '0');
+      } else if (val < 40) {
+        badge.textContent = `☁️ 厚厚烏雲遮住 (${val}%)`;
+        homeBadge.textContent = '💡 小檯燈亮起來了！';
+        homeBadge.className = 'text-sm font-black text-amber-600 mt-1';
+        sunEmoji.textContent = '⛅';
+        cloudEmoji.setAttribute('opacity', '0.95');
+        sunGlow.setAttribute('opacity', '0.15');
+      } else if (val < 75) {
+        badge.textContent = `⛅ 多雲時晴 (${val}%)`;
+        homeBadge.textContent = '🌀 電風扇和電燈都亮了！';
+        homeBadge.className = 'text-sm font-black text-sky-600 mt-1';
+        sunEmoji.textContent = '🌤️';
+        cloudEmoji.setAttribute('opacity', '0.45');
+        sunGlow.setAttribute('opacity', '0.3');
+      } else {
+        badge.textContent = `☀️ 晴空萬里大太陽 (${val}%)`;
+        homeBadge.textContent = '📺 電視冷氣全開！';
+        homeBadge.className = 'text-sm font-black text-emerald-600 mt-1';
+        sunEmoji.textContent = '🌞';
+        cloudEmoji.setAttribute('opacity', '0');
+        sunGlow.setAttribute('opacity', '0.45');
+      }
+    });
+
+    // =========================================================================
+    // 7. 分頁 5：5 題闖關測驗與專屬電子獎狀
+    // =========================================================================
+    const kidQuizzes = [
+      {
+        q: '1. 為什麼說「天然氣發電」超級聰明，能做到一魚兩吃、發兩次電？',
+        options: [
+          '它白天曬太陽、晚上吹海風',
+          '高溫燃氣先直接吹轉 1 號燃氣渦輪機發電，排出的餘熱還能順便燒開水再吹轉 2 號蒸汽渦輪機！',
+          '它裡面裝了兩顆大電池',
+          '它不用發電機就能變出電'
+        ],
+        answer: 1,
+        explain: '太棒了！天然氣是乾淨的氣體，先用高溫燃氣推動燃氣渦輪機發第一次電，排出的滾燙餘熱再燒開水推動蒸汽渦輪機發第二次電，能量一點都不浪費！'
+      },
+      {
+        q: '2. 下列哪一種發電方式「完全沒有渦輪機、沒有磁鐵、也沒有會轉動的發電機」？',
+        options: ['☀️ 太陽能光電板', '💨 風力發電', '💧 水力發電', '⚫ 燃煤火力發電'],
+        answer: 0,
+        explain: '完全正確！太陽能板靠「陽光小精靈」撞醒矽晶片裡的電寶寶，沒有渦輪機也沒有旋轉零件，所以安靜無聲！'
+      },
+      {
+        q: '3. 發電機裡面最重要的兩個主角是誰，只要它們相對轉動就會變出電？',
+        options: [
+          '磁鐵轉子（N/S大磁鐵）和 銅線圈定子',
+          '水壺和電風扇',
+          '木頭和石頭',
+          '電池和遙控器'
+        ],
+        answer: 0,
+        explain: '答對了！大磁鐵在銅線圈裡面轉圈圈，隱形的磁力線就會把銅線裡的「電寶寶」推著跑！'
+      },
+      {
+        q: '4. 農場裡豬豬和牛牛的便便發酵後，會產生哪一種氣體可以拿來發電？',
+        options: ['氧氣', '沼氣（甲烷）', '氦氣', '水蒸氣'],
+        answer: 1,
+        explain: '好厲害！便便和廚餘在密閉桶子發酵會產生「沼氣」，拿來發電不但環保還能減少臭味，真是變廢為寶！'
+      },
+      {
+        q: '5. 風力發電機頭頂的「機艙」裡，為什麼要裝一個「變速齒輪箱」？',
+        options: [
+          '用來幫風車塗防曬油',
+          '像變速腳踏車一樣，把大風車的慢轉放大成超快轉，讓發電機更有效率',
+          '用來收集雨水',
+          '讓風車停下來睡覺'
+        ],
+        answer: 1,
+        explain: '滿分表現！大風車葉片轉得比較慢，透過齒輪箱加速後，就能讓發電機裡的大磁鐵飛快旋轉發電囉！'
+      }
+    ];
+
+    let quizAnswered = kidQuizzes.map(() => false);
+    let quizScore = 0;
+
+    function renderKidQuiz() {
+      document.getElementById('quiz-total').textContent = kidQuizzes.length;
+      const container = document.getElementById('quiz-list');
+      container.innerHTML = kidQuizzes.map((item, qIdx) => `
+        <div class="bg-white p-4 rounded-2xl border-2 border-emerald-300 flex flex-col justify-between shadow-sm">
+          <div>
+            <h4 class="font-black text-sm sm:text-base text-slate-800 mb-3">${item.q}</h4>
+            <div class="space-y-2" id="q-opts-${qIdx}">
+              ${item.options.map((opt, oIdx) => `
+                <button onclick="submitKidAnswer(${qIdx}, ${oIdx})" class="bounce-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 hover:bg-emerald-50 border-2 border-slate-200 text-slate-700 transition flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-center leading-6 font-black text-xs shrink-0">${String.fromCharCode(65 + oIdx)}</span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="q-fb-${qIdx}" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-bold leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function submitKidAnswer(qIdx, oIdx) {
+      if (quizAnswered[qIdx]) return;
+      quizAnswered[qIdx] = true;
+
+      const item = kidQuizzes[qIdx];
+      const isRight = oIdx === item.answer;
+      if (isRight) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+      }
+
+      const btns = document.getElementById(`q-opts-${qIdx}`).querySelectorAll('button');
+      btns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.answer) {
+          btn.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
+          btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+        } else if (idx === oIdx && !isRight) {
+          btn.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
+          btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+        }
+      });
+
+      const fb = document.getElementById(`q-fb-${qIdx}`);
+      fb.classList.remove('hidden');
+      fb.classList.add(
+        isRight ? 'bg-emerald-50' : 'bg-amber-50',
+        isRight ? 'text-emerald-800' : 'text-amber-900',
+        'border-2',
+        isRight ? 'border-emerald-400' : 'border-amber-400'
+      );
+      fb.innerHTML = `${isRight ? '🎉 答對了！' : '💡 差一點點喔！'} ${item.explain}`;
+
+      // 5 題全答完顯示獎狀區塊
+      if (quizAnswered.every(Boolean)) {
+        const certSec = document.getElementById('cert-section');
+        certSec.classList.remove('hidden');
+        document.getElementById('cert-score-summary').textContent =
+          quizScore >= Math.ceil(kidQuizzes.length * 0.8)
+            ? `在能源大挑戰中獲得 ${quizScore} 顆星星，成功掌握磁鐵發電、一魚兩吃複循環與綠色能源的秘密！`
+            : `在能源大挑戰中獲得 ${quizScore} 顆星星，已經完成挑戰！再看一次圖鑑，下次一定能拿更多星星！`;
+      }
+    }
+
+    function generateCertificate() {
+      const rawName = document.getElementById('kidNameInput').value.trim();
+      const studentName = rawName || '小小發電工程師';
+      document.getElementById('cert-student-name').textContent = studentName;
+    }
+
+    function resetQuiz() {
+      quizAnswered = kidQuizzes.map(() => false);
+      quizScore = 0;
+      document.getElementById('kidNameInput').value = '';
+      document.getElementById('cert-student-name').textContent = '小小工程師';
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('cert-section').classList.add('hidden');
+      renderKidQuiz();
+    }
+
+    // =========================================================================
+    // 8. 連續流暢 SVG 動畫迴圈
+    // =========================================================================
+    let prevTimestamp = performance.now();
+
+    function updateAnimations(now) {
+      const dt = Math.min(0.05, (now - prevTimestamp) / 1000);
+      prevTimestamp = now;
+
+      // 1. 分頁 1：發電機動畫
+      if (appState.activeTab === 'generator') {
+        const sRatio = appState.genSpeed / 100;
+        appState.genAngle = (appState.genAngle + sRatio * 7.5 * dt) % (Math.PI * 2);
+
+        // 小電風扇同步旋轉
+        if (sRatio > 0) {
+          appState.fanAngle = (appState.fanAngle + sRatio * 720 * dt) % 360;
+          const fanEl = document.getElementById('expFanEmoji');
+          if (fanEl) fanEl.style.transform = `rotate(${appState.fanAngle}deg)`;
+        }
+
+        // 電線上電寶寶流動
+        appState.wPhase = ((appState.wPhase || 0) + 1.2 * sRatio * dt) % 1;
+        const wProg = appState.wPhase;
+        ['we-1', 'we-2', 'we-3'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (sRatio === 0) {
+            el.setAttribute('opacity', '0.2');
+          } else {
+            el.setAttribute('opacity', '1');
+            const t = (wProg + idx / 3) % 1;
+            const d = t * 415; // 水平 330 + 向下 85
+            if (d < 330) { el.setAttribute('cx', (300 + d).toFixed(1)); el.setAttribute('cy', '50'); }
+            else { el.setAttribute('cx', '630'); el.setAttribute('cy', (50 + d - 330).toFixed(1)); }
+          }
+        });
+
+        // 透視剖面 N/S 磁極上下翻轉模擬
+        const cosVal = Math.cos(appState.genAngle);
+        const northTop = cosVal >= 0;
+        const topRect = document.getElementById('svg-rotor-top');
+        const botRect = document.getElementById('svg-rotor-bot');
+        const topTxt = document.getElementById('svg-rotor-top-txt');
+        const botTxt = document.getElementById('svg-rotor-bot-txt');
+        if (topRect && botRect) {
+          topRect.setAttribute('fill', northTop ? '#f43f5e' : '#3b82f6');
+          botRect.setAttribute('fill', northTop ? '#3b82f6' : '#f43f5e');
+          topTxt.textContent = northTop ? '🧲 N 極大磁鐵' : '🧲 S 極大磁鐵';
+          botTxt.textContent = northTop ? '🧲 S 極大磁鐵' : '🧲 N 極大磁鐵';
+        }
+
+        // 原理橫切視角：磁鐵實際旋轉 + 銅線圈上 4 顆電寶寶繞圈跑
+        const deg = (appState.genAngle * 180) / Math.PI;
+        const spinMag = document.getElementById('svg-spinning-magnet');
+        if (spinMag) {
+          spinMag.setAttribute('transform', `translate(210, 160) rotate(${deg.toFixed(1)})`);
+        }
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById(`re-${i}`);
+          if (!el) continue;
+          const a = appState.genAngle + (i * Math.PI) / 2;
+          el.setAttribute('cx', (210 + Math.cos(a) * 96).toFixed(1));
+          el.setAttribute('cy', (160 + Math.sin(a) * 96).toFixed(1));
+        }
+
+        // 電送出去：電寶寶沿電線從電力出口跑向房子，轉得越快跑越快、房子越亮
+        const sOut = (appState.genSpeed || 0) / 100;
+        appState.pOut = ((appState.pOut || 0) + sOut * dt * 0.5) % 1;
+        const PO = [[310, 81], [335, 60], [585, 60]];
+        const poLen = [Math.hypot(25, 21), 250], poTotal = poLen[0] + poLen[1];
+        for (let i = 0; i < 6; i++) {
+          const el = document.getElementById(`po-${i}`);
+          if (!el) continue;
+          let d = ((appState.pOut + i / 6) % 1) * poTotal, seg = 0;
+          if (d > poLen[0]) { d -= poLen[0]; seg = 1; }
+          const t = d / poLen[seg];
+          el.setAttribute('cx', (PO[seg][0] + (PO[seg + 1][0] - PO[seg][0]) * t).toFixed(1));
+          el.setAttribute('cy', (PO[seg][1] + (PO[seg + 1][1] - PO[seg][1]) * t).toFixed(1));
+          el.setAttribute('opacity', sOut === 0 ? '0.25' : '1');
+        }
+        const glow = document.getElementById('pri-house-glow');
+        if (glow) glow.setAttribute('opacity', (0.08 + sOut * 0.5).toFixed(2));
+      }
+
+      // 2. 分頁 2：熱力發電風車與蒸氣動畫
+      if (appState.activeTab === 'thermal') {
+        const pRatio = appState.thermalPower / 100;
+        appState.thAngle = (appState.thAngle + (80 + pRatio * 360) * dt) % 360;
+
+        // 單循環風車旋轉
+        const sTurb = document.getElementById('th-s-turbine');
+        if (sTurb) sTurb.setAttribute('transform', `rotate(${appState.thAngle.toFixed(1)})`);
+
+        // 複循環 1 號燃氣風車與 2 號蒸汽風車同時旋轉
+        const cTurb1 = document.getElementById('th-c-turb1');
+        const cTurb2 = document.getElementById('th-c-turb2');
+        if (cTurb1) cTurb1.setAttribute('transform', `rotate(${(appState.thAngle * 1.3).toFixed(1)})`);
+        if (cTurb2) cTurb2.setAttribute('transform', `rotate(${appState.thAngle.toFixed(1)})`);
+
+        // 單循環蒸氣粒子移動
+        appState.stPhase = ((appState.stPhase || 0) + 0.8 * (0.4 + pRatio) * dt) % 1;
+        const stProg = appState.stPhase;
+        ['th-s-steam1', 'th-s-steam2', 'th-s-steam3'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const t = (stProg + idx / 3) % 1;
+          if (t < 0.25) {
+            el.setAttribute('cx', '190');
+            el.setAttribute('cy', (120 - (t / 0.25) * 42).toFixed(1));
+          } else {
+            const rt = (t - 0.25) / 0.75;
+            el.setAttribute('cx', (190 + rt * 205).toFixed(1));
+            el.setAttribute('cy', '78');
+          }
+        });
+
+        // 複循環熱風與蒸氣粒子移動
+        ['th-c-hotair1', 'th-c-hotair2'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const t = (stProg + idx * 0.5) % 1;
+          el.setAttribute('cx', (185 + t * 125).toFixed(1));
+        });
+        ['th-c-steam1', 'th-c-steam2'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const t = (stProg + idx * 0.5) % 1;
+          el.setAttribute('cx', (250 + t * 140).toFixed(1));
+        });
+      }
+
+      // 3. 分頁 3：大自然推風車動畫
+      if (appState.activeTab === 'fluid') {
+        const fRatio = appState.fluidPower / 100;
+        appState.flAngle = (appState.flAngle + fRatio * 340 * dt) % 360;
+
+        const wBlades = document.getElementById('fl-wind-blades');
+        if (wBlades) wBlades.setAttribute('transform', `rotate(${appState.flAngle.toFixed(1)})`);
+
+        const hWheel = document.getElementById('fl-hydro-wheel');
+        if (hWheel) hWheel.setAttribute('transform', `rotate(${appState.flAngle.toFixed(1)})`);
+
+        // 海洋能波浪打氣筒水柱上下起伏
+        const oWater = document.getElementById('fl-ocean-water');
+        const oArrow = document.getElementById('fl-ocean-arrow');
+        if (oWater && oArrow) {
+          const wave = Math.sin(now * 0.004) * (5 + fRatio * 24);
+          const topY = 175 - wave;
+          oWater.setAttribute('y', topY.toFixed(1));
+          oWater.setAttribute('height', (237 - topY).toFixed(1));
+          if (fRatio === 0) {
+            oArrow.textContent = '😴 海面風平浪靜';
+          } else {
+            oArrow.textContent = Math.cos(now * 0.004) > 0 ? '⬆️ 海浪把空氣往上擠！' : '⬇️ 海浪退去吸空氣！';
+          }
+        }
+      }
+
+      // 4. 分頁 4：太陽能粒子與交流電波浪動畫
+      if (appState.activeTab === 'solar') {
+        const sRatio = appState.solarWeather / 100;
+        const pProg = (now * 0.0011) % 1;
+
+        for (let i = 1; i <= 3; i++) {
+          const sp = document.getElementById(`sp-${i}`);
+          const se = document.getElementById(`se-${i}`);
+          if (!sp || !se) continue;
+
+          if (sRatio === 0) {
+            sp.setAttribute('opacity', '0');
+            se.setAttribute('opacity', '0');
+          } else {
+            sp.setAttribute('opacity', sRatio.toFixed(2));
+            se.setAttribute('opacity', sRatio.toFixed(2));
+            const baseX = 115 + (i - 1) * 65;
+            const t = (pProg + (i - 1) * 0.33) % 1;
+            // 陽光小精靈斜射進晶片
+            sp.setAttribute('cx', (baseX - 25 + t * 35).toFixed(1));
+            sp.setAttribute('cy', (95 + t * 75).toFixed(1));
+            // 電寶寶被撞醒往右跳動前進
+            se.setAttribute('cx', (baseX + t * 80).toFixed(1));
+            se.setAttribute('cy', (202 - Math.sin(t * Math.PI) * 18 * sRatio).toFixed(1));
+          }
+        }
+      }
+
+      requestAnimationFrame(updateAnimations);
+    }
+
+
+    // =========================================================================
+    // 台灣分布圖（位置為示意；資料整理至 2026 年底）
+    // pts：[名稱, 經度, 緯度, 狀態(on 運轉/off 停機規劃/test 試驗/area 分布區), 標籤方向(l 左), 半徑]
+    // =========================================================================
+    const TW_OUTLINE = [[121.55,25.30],[121.75,25.28],[121.92,25.12],[122.0,25.0],[121.85,24.85],[121.87,24.6],[121.72,24.3],[121.62,24.0],[121.5,23.6],[121.38,23.1],[121.15,22.75],[120.9,22.35],[120.85,21.9],[120.72,22.0],[120.6,22.35],[120.5,22.45],[120.28,22.6],[120.18,22.85],[120.07,23.1],[120.14,23.4],[120.17,23.8],[120.4,24.07],[120.5,24.25],[120.7,24.5],[120.93,24.8],[121.1,25.05],[121.35,25.15],[121.45,25.18]];
+    const TW_DATA = {
+      coal_oil: { title: '燃煤與燃油電廠', color: '#475569', note: '燃煤電廠集中在台中、林口、高雄大林和興達（和平、麥寮是民營電廠）。燃油主要用在澎湖等離島和備用電力，已經很少了。',
+        pts: [['林口',121.30,25.12,'on','l'],['台中',120.48,24.21,'on','l'],['麥寮(民營)',120.20,23.78,'on','l'],['興達',120.19,22.85,'on','l'],['大林',120.30,22.55,'on','l'],['和平(民營)',121.76,24.31,'on','l'],['澎湖(燃油)',119.60,23.55,'on']] },
+      nuclear: { title: '核能電廠', color: '#a855f7', note: '台灣的核一、核二、核三廠現在都已經停止發電（空心圈）。政府正在評估核二、核三能不能再運轉，最快的核三也要到 2028 年左右。',
+        pts: [['核一',121.59,25.29,'off','l'],['核二',121.66,25.20,'off'],['核三',120.75,21.96,'off']] },
+      geothermal: { title: '地熱電廠', color: '#f43f5e', note: '台灣地熱電廠不多，主要在宜蘭山區（清水、土場、仁澤）、新北金山和台東金崙，加起來約 5 座。',
+        pts: [['新北金山',121.57,25.20,'on','l'],['',121.62,24.66,'on'],['',121.50,24.60,'on'],['宜蘭 清水・土場・仁澤',121.52,24.50,'on','l'],['台東金崙',120.96,22.55,'on','l']] },
+      biomass: { title: '生質能電廠', color: '#10b981', note: '生質能電廠（例如把垃圾焚化的熱拿來發電）分散在大城市附近，沒有特別集中的地方；圖上只標幾個例子。',
+        pts: [['台北內湖',121.58,25.07,'on'],['台中烏日',120.62,24.08,'on'],['高雄南區',120.32,22.58,'on','l']] },
+      gas: { title: '天然氣電廠', color: '#0ea5e9', note: '台電最主要的燃氣電廠有桃園大潭、苗栗通霄、高雄興達和大林；另外還有一些民營燃氣電廠。',
+        pts: [['桃園大潭',121.04,25.02,'on','l'],['苗栗通霄',120.68,24.50,'on','l'],['高雄興達',120.19,22.85,'on','l'],['高雄大林',120.30,22.55,'on','l']] },
+      biogas: { title: '沼氣發電', color: '#14b8a6', note: '養豬最多的屏東、雲林、彰化，也最常看到養豬場沼氣發電；台糖的養豬場也有。',
+        pts: [['雲林',120.31,23.71,'area','l',10],['彰化',120.46,23.89,'area','',10],['屏東',120.50,22.65,'area','',12]] },
+      wind: { title: '風力發電', color: '#0284c7', note: '全台已有約 500 座離岸風機，主要在苗栗和彰化外海；小圓點是沿著西部海岸、恆春和澎湖的陸域風機。',
+        pts: [['苗栗離岸',120.72,24.72,'on','l'],['彰化離岸',120.0,24.1,'area','l',14],['',121.0,25.1,'on','',3],['',120.9,24.78,'on','',3],['',120.75,24.6,'on','',3],['',120.5,24.28,'on','',3],['',120.4,24.12,'on','',3],['',120.2,23.75,'on','',3],['',120.75,22.0,'on','',3],['澎湖',119.62,23.55,'on','',3]] },
+      hydro: { title: '水力發電', color: '#2563eb', note: '水力電廠多在中北部山區和水庫：大甲溪、日月潭、石門、翡翠，南部有曾文。日月潭是「抽水蓄能」，像一個超大電池。',
+        pts: [['石門',121.25,24.81,'on'],['翡翠',121.58,24.91,'on'],['大甲溪',121.10,24.22,'on'],['萬大',121.12,24.0,'on'],['日月潭',120.90,23.85,'on','l'],['曾文',120.55,23.28,'on','l']] },
+      ocean: { title: '海洋能發電', color: '#0891b2', note: '台灣目前還沒有商業運轉的海洋能電廠，只有試驗：蘇澳港的波浪發電試驗場、東部外海的黑潮測試，澎湖外海也被認為有潛力。',
+        pts: [['蘇澳港波浪',121.88,24.60,'test','l'],['黑潮',121.50,22.90,'test'],['澎湖外海',119.55,23.62,'off']] },
+      solar: { title: '太陽能光電', color: '#f59e0b', note: '西南部日照好又平坦：台南最多，其次是彰化、雲林、屏東、高雄；全台太陽光電已約 16 GW，屋頂也是重要的發電場地。',
+        pts: [['台南',120.2,23.15,'area','',16],['彰化',120.4,24.0,'area','',13],['雲林',120.3,23.65,'area','',12],['屏東',120.6,22.5,'area','',13],['高雄',120.35,22.85,'area','l',12],['台中',120.55,24.2,'area','',9]] }
+    };
+
+const TW_COUNTIES = [["花蓮","M913 437L899 445L893 453L881 455L873 446L856 445L848 437L837 435L832 441L831 454L822 455L811 469L810 478L801 485L799 507L793 516L779 515L775 519L775 530L789 542L785 558L774 567L767 595L774 610L771 635L762 646L748 680L748 685L760 700L760 714L753 743L732 753L723 761L725 769L717 783L700 778L686 793L685 803L688 807L674 810L668 815L675 828L659 839L660 847L680 864L678 873L686 883L686 893L697 904L706 907L718 921L728 915L734 916L745 937L756 942L768 956L778 954L788 946L790 919L801 907L807 880L823 850L820 832L828 815L835 813L846 820L854 811L867 740L877 702L884 691L882 683L890 659L898 601L911 585L902 566L902 545L915 533L915 505L951 476L952 464L958 457L950 449L935 447Z",808,689,1],["南投","M794 496L783 491L771 492L767 488L760 494L739 498L731 495L721 504L711 502L690 521L675 519L661 539L652 539L645 534L635 545L630 545L621 553L608 537L576 584L556 585L529 580L525 584L527 594L520 599L523 603L524 623L521 645L533 660L547 662L548 667L531 678L536 696L528 702L527 737L531 741L554 746L572 743L579 751L591 753L593 760L587 784L611 805L640 802L661 807L668 813L680 810L685 805L685 792L698 778L715 782L724 769L723 759L753 740L760 703L747 682L756 656L770 635L773 608L767 593L774 565L785 555L788 542L776 533L774 517L776 514L788 516L796 508L799 501Z",658,651,1],["台東","M833 813L821 831L820 840L824 844L824 850L808 880L801 909L790 922L788 949L780 954L767 956L754 942L746 941L732 916L721 922L716 921L704 907L696 905L686 895L685 882L681 878L674 878L649 890L628 907L622 935L615 941L619 950L614 969L618 986L605 997L603 1008L594 1019L596 1043L610 1058L612 1077L616 1081L626 1080L630 1093L615 1115L604 1122L598 1121L577 1134L574 1152L559 1177L559 1183L567 1196L569 1220L575 1238L581 1243L565 1256L565 1265L579 1280L573 1293L587 1312L599 1316L609 1326L621 1318L622 1277L652 1194L668 1162L671 1146L696 1129L711 1124L728 1107L741 1086L738 1073L741 1060L756 1052L783 1007L799 963L807 953L819 946L816 918L822 912L819 905L829 882L826 876L842 868L851 829L847 822ZM862 1380L862 1393L870 1404L880 1407L890 1421L895 1420L900 1415L900 1411L887 1395L891 1385L889 1383L871 1383ZM938 1419L931 1419L926 1425L926 1436L928 1437L933 1432L934 1427L936 1429L941 1427L941 1422ZM902 1435L898 1440L898 1445L904 1447L909 1441L906 1436Z",671,1058,1],["高雄","M661 808L643 806L640 803L616 809L595 832L592 844L583 853L571 859L545 882L530 880L525 885L527 914L522 933L512 941L498 970L450 1007L439 1037L426 1032L410 1047L386 1043L380 1048L350 1035L344 1040L368 1118L368 1146L405 1203L417 1204L428 1216L440 1205L447 1174L444 1138L451 1125L452 1079L461 1065L486 1073L506 1055L525 1048L534 1058L553 1052L575 1066L604 1054L596 1045L594 1015L601 1010L606 994L617 984L613 972L618 949L613 938L622 933L627 905L635 902L650 888L673 878L680 868L659 846L659 837L673 827Z",515,1000,1],["屏東","M518 1050L505 1057L488 1073L462 1067L453 1079L452 1121L444 1140L448 1174L441 1197L442 1220L472 1251L500 1262L512 1287L523 1301L526 1315L536 1331L549 1377L541 1387L542 1417L548 1427L548 1447L555 1451L562 1446L563 1440L576 1438L605 1459L609 1453L602 1431L623 1401L618 1383L622 1378L620 1328L616 1324L608 1327L596 1315L582 1312L581 1303L572 1293L579 1282L564 1267L564 1256L569 1248L578 1243L569 1222L566 1196L558 1179L574 1149L577 1131L590 1127L596 1120L603 1121L612 1116L625 1101L629 1090L623 1080L610 1080L610 1067L601 1059L591 1059L575 1067L553 1053L534 1059L525 1049ZM427 1267L421 1267L413 1273L413 1278L407 1286L409 1291L412 1292L421 1287L429 1278L429 1269Z",535,1216,1],["台南","M459 831L421 830L402 843L390 846L355 877L329 865L313 878L307 923L288 965L296 983L307 986L326 1003L331 1003L330 1009L340 1021L341 1030L346 1036L362 1038L376 1047L383 1041L408 1047L425 1031L437 1036L442 1030L451 1003L498 968L512 939L522 931L525 917L508 906L502 912L492 912L480 907L479 884L484 873L473 860L473 853L465 847L469 839Z",401,938,1],["台中","M834 432L826 425L810 429L802 419L793 418L792 406L788 402L768 404L752 423L745 421L732 426L708 446L698 444L687 460L679 459L671 449L647 443L637 445L632 450L636 455L632 460L602 464L587 453L572 448L561 436L548 432L526 404L513 418L512 429L502 436L495 459L489 456L484 463L480 462L476 466L469 491L477 498L475 506L482 515L486 530L519 546L523 557L521 566L526 572L533 570L552 584L571 585L585 570L607 536L612 537L616 548L621 552L626 547L627 540L632 545L644 533L659 539L673 518L688 521L707 503L719 504L724 497L732 494L738 497L758 494L768 486L773 491L783 490L795 496L802 482L810 475L818 457L831 451Z",626,486,1],["宜蘭","M1015 177L1003 184L992 185L988 189L988 201L982 208L970 210L952 227L933 232L921 243L908 246L892 259L890 284L876 286L869 296L850 306L849 316L837 339L829 333L825 337L825 348L818 354L818 368L789 399L793 405L792 414L796 418L804 418L811 428L828 425L842 435L851 437L857 444L875 445L881 454L891 453L903 441L906 433L938 447L955 450L959 446L961 432L975 397L991 383L985 377L985 370L999 360L992 344L992 339L999 333L989 326L983 297L977 289L976 247L985 221L1018 183Z",909,348,1],["嘉義縣","M325 784L325 793L333 798L333 835L327 848L327 860L334 867L355 876L388 846L401 842L419 830L442 831L452 826L470 838L466 845L474 852L477 865L487 871L480 880L480 905L499 912L506 902L515 911L522 912L526 908L526 881L529 879L541 883L569 859L580 854L591 843L595 830L613 809L586 784L592 758L576 751L570 744L560 750L560 763L553 764L547 761L529 763L522 752L515 752L507 759L493 758L481 753L472 741L447 741L410 748L403 762L380 777L373 776L369 780L369 789L355 785L350 789L343 789L331 780Z",476,813,1],["苗栗","M624 275L613 286L613 292L603 299L606 302L604 305L582 313L575 321L576 326L560 336L546 381L526 399L550 432L563 436L574 448L587 452L602 463L630 460L635 455L631 451L633 446L642 443L655 443L672 449L685 460L697 443L708 445L728 427L744 420L751 422L767 402L766 396L749 373L722 369L714 373L693 371L697 362L693 350L696 336L692 332L686 333L675 322L672 313L655 301L656 294L652 290L646 291L634 286L632 280Z",636,383,1],["新北","M873 44L843 68L827 94L846 108L858 96L866 96L878 83L884 85L891 95L891 106L897 114L892 119L906 134L905 146L920 157L918 160L907 160L894 168L902 185L881 188L872 175L864 173L866 168L862 164L851 166L849 156L857 146L857 141L851 133L841 128L842 111L834 101L786 122L805 142L816 144L822 152L819 157L824 163L816 175L796 177L792 181L795 209L803 216L800 229L812 236L819 235L838 256L831 267L852 301L863 299L874 286L886 284L890 280L894 254L908 245L919 243L938 228L950 227L968 210L980 208L987 200L989 185L1003 183L1026 172L1040 171L1045 166L1035 158L1024 156L1016 122L1012 118L1001 121L988 115L976 115L956 130L959 141L955 145L931 142L918 134L907 110L922 106L931 99L925 84L911 74L905 66L905 60L892 47L876 47Z",945,215,1],["新竹縣","M659 200L654 205L651 221L660 229L671 248L676 269L672 270L662 262L643 286L647 290L656 290L656 300L670 309L675 320L688 332L695 332L698 339L694 346L698 359L695 367L699 371L713 372L722 368L727 371L749 372L763 387L766 399L771 404L784 402L802 384L807 373L818 366L817 354L824 347L824 341L820 337L813 339L809 336L794 301L790 297L781 297L786 286L781 280L784 272L764 252L751 251L736 238L727 236L730 222L723 217L713 218L705 210L694 208L693 201L687 194L681 192Z",731,301,1],["雲林","M330 756L333 775L338 780L366 788L370 784L369 776L379 777L386 769L401 762L406 756L406 750L412 747L425 747L444 741L475 740L478 748L491 757L505 759L513 751L523 751L531 762L553 763L560 759L560 751L556 747L526 739L527 701L535 691L525 677L486 668L459 667L447 655L423 650L406 659L384 658L378 666L374 665L366 673L357 706L344 716L341 734Z",431,714,1],["桃園","M686 155L677 164L673 183L666 191L670 195L678 192L689 194L697 208L705 209L717 217L728 218L728 233L732 237L737 237L751 250L767 251L784 271L782 279L786 283L786 289L782 294L794 299L809 334L815 339L827 333L835 337L849 314L848 298L831 269L831 263L837 257L817 235L797 233L801 219L794 210L792 178L814 175L823 165L818 158L820 152L811 143L802 142L784 124L767 121L754 124L742 133L713 141Z",767,210,1],["彰化","M474 507L469 513L459 514L445 529L453 535L452 549L441 555L437 567L419 585L413 585L409 589L411 599L387 649L402 659L422 650L444 653L461 667L488 668L528 678L547 667L543 662L530 659L520 645L524 625L522 603L518 598L526 592L525 582L529 577L520 566L523 558L519 548L508 540L488 534L480 513Z",469,603,1],["台北","M879 84L868 96L859 97L848 108L841 125L857 139L858 145L850 155L851 161L855 165L866 164L866 170L874 174L884 188L894 186L899 181L893 163L901 163L912 155L908 151L898 150L906 142L905 134L890 120L894 113L891 96Z",875,134,0],["基隆","M909 112L920 134L933 142L954 145L958 141L957 126L974 115L967 108L939 98L931 105L914 107Z",939,120,0],["新竹市","M652 224L646 232L636 232L631 240L636 254L630 273L632 281L639 287L660 262L671 267L675 263L660 231Z",648,253,0],["嘉義市","M455 787L439 791L431 797L433 807L444 812L452 822L462 813L471 816L479 807L466 793Z",454,803,0],["澎湖","M126 667L124 673L127 680L122 679L119 683L127 691L125 697L127 702L130 703L138 693L135 687L137 680L130 669ZM111 700L107 703L109 710L115 711L119 706ZM129 703L127 706L133 712L136 706ZM112 711L108 716L111 721L103 733L99 727L96 727L87 735L89 742L84 754L89 758L76 765L74 769L78 773L83 773L87 769L95 770L102 754L97 745L105 741L110 734L118 729L128 744L127 750L130 752L128 762L125 762L125 757L122 754L111 760L110 766L118 776L113 776L105 769L97 777L99 782L108 781L116 787L117 792L129 793L133 790L135 781L142 773L147 770L154 770L164 775L167 770L159 758L160 749L158 747L154 751L148 747L144 755L139 751L132 737L141 718L137 716L130 724L126 720L119 720L120 716ZM124 711L122 715L125 719L128 719L130 714L128 711ZM148 711L145 713L145 718L149 724L147 729L152 732L158 726L159 714L155 713L152 716ZM139 729L136 735L142 738L146 732ZM162 736L159 745L167 752L171 749L171 745L167 738ZM113 741L111 747L116 751L119 748L119 743ZM179 767L174 768L172 773L174 776L181 772ZM150 773L146 780L153 783L157 780L157 777ZM173 776L171 782L178 784L180 780ZM98 787L93 789L94 795L89 799L89 804L92 807L108 799ZM20 831L16 838L22 842L27 836ZM85 836L82 852L74 855L74 861L76 862L81 858L87 860L93 857L95 860L101 858L105 862L107 853L110 853L113 848L107 844L99 844L93 837ZM19 865L16 870L29 879L32 874L29 869ZM92 878L88 888L92 900L96 902L100 899L100 894ZM154 888L148 893L153 903L157 905L163 897L163 891ZM132 894L130 896L131 902L138 903L138 896ZM109 896L105 899L105 902L111 907L115 901ZM100 901L94 906L97 910L104 906ZM70 911L59 911L55 914L58 925L63 926L72 915Z",100,655,1],["金門","M151 382L147 387L154 392L158 386ZM136 387L131 387L122 398L120 408L116 413L111 413L92 403L85 407L82 414L88 419L89 426L80 439L85 446L98 453L102 450L104 442L121 430L133 433L138 442L142 442L153 434L158 421L153 416L153 412L144 396ZM53 417L49 418L45 425L45 429L48 431L56 422ZM65 417L60 419L54 434L54 438L58 441L67 435L72 435L77 427ZM166 426L163 434L165 437L171 438L174 432ZM41 444L38 441L33 441L25 449L24 454L29 456L40 449Z",105,495,1],["連江","M245 111L243 116L252 127L259 125L265 116L261 111ZM75 179L66 176L61 180L55 190L56 200L60 201L62 199L65 188L74 186L79 194L82 192ZM35 216L39 222L52 219L62 205L55 201L46 206L39 201L35 206ZM46 279L40 285L40 289L44 293L50 291L53 286ZM68 285L57 284L55 286L55 300L58 303L70 293L71 288Z",156,345,1]];
+
+    const TW_HL = {
+      coal_oil: ['新北','台中','雲林','高雄','花蓮','澎湖'], nuclear: ['新北','屏東'], geothermal: ['新北','宜蘭','台東'],
+      biomass: ['台北','台中','高雄'], gas: ['桃園','苗栗','高雄'], biogas: ['雲林','彰化','屏東'],
+      wind: ['苗栗','彰化','雲林','澎湖'], hydro: ['桃園','新北','台中','南投','台南'], ocean: ['宜蘭','台東','澎湖'],
+      solar: ['台南','彰化','雲林','屏東','高雄','台中']
+    };
+    Object.keys(TW_HL).forEach(k => { TW_DATA[k].hl = TW_HL[k]; });
+    const TW_TONES = ['#fef9c3', '#fef3c7', '#ecfccb', '#fff7ed'];
+
+    // 底圖：依使用者提供的縣市界線圖向量化；經緯度換算成圖上座標
+    const twX = lo => 288 + (lo - 120.07) * 392, twY = la => 45 + (25.30 - la) * 415;
+
+    function twCountySvg(d) {
+      const hl = d.hl || [];
+      let fills = '', names = '';
+      TW_COUNTIES.forEach(([n, p, nx, ny, big], i) => {
+        fills += `<path d="${p}" fill="${TW_TONES[i % 4]}" stroke="#94a3b8" stroke-width="2.4" stroke-linejoin="round"/>`;
+        if (hl.includes(n)) fills += `<path d="${p}" fill="${d.color}" fill-opacity="0.32" stroke="#94a3b8" stroke-width="2.4" stroke-linejoin="round"/>`;
+        if (big) names += `<text x="${nx}" y="${ny + 10}" text-anchor="middle" font-size="30" font-weight="700" fill="#64748b">${n}${nx < 320 ? '縣' : ''}</text>`;
+      });
+      return `<rect x="1" y="98" width="311" height="220" fill="#f0f9ff" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="1" y="368" width="204" height="105" fill="#f0f9ff" stroke="#94a3b8" stroke-width="2"/>${fills}${names}`;
+    }
+
+    function renderTwMap(id, d) {
+      const el = document.getElementById(id);
+      if (!el || !d) return;
+      const f = n => n.toFixed(1);
+      let g = '';
+      const used = new Set();
+      d.pts.forEach(([n, lo, la, st, an, r]) => {
+        const x = twX(lo), y = twY(la);
+        used.add(st);
+        const rad = (r || 5) * 4;
+        if (st === 'area') g += `<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" fill="${d.color}" fill-opacity="0.38" stroke="${d.color}" stroke-width="5"/>`;
+        else if (st === 'on') g += `<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" fill="${d.color}" stroke="#fff" stroke-width="5"/>`;
+        else g += `<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" fill="#fff" stroke="${d.color}" stroke-width="7"${st === 'test' ? ' stroke-dasharray="10 8"' : ''}/>`;
+        if (n) {
+          const left = an === 'l', off = rad + 10;
+          g += `<text x="${f(left ? x - off : x + off)}" y="${f(y + 12)}" text-anchor="${left ? 'end' : 'start'}" font-size="34" font-weight="800" fill="#1e293b" stroke="#fff" stroke-width="10" paint-order="stroke" stroke-linejoin="round">${n}</text>`;
+        }
+      });
+      const lgTxt = { on: '● 運轉中', off: '○ 停機／規劃／潛力', test: '◌ 試驗中', area: '◍ 比較集中的地區' };
+      const legend = (d.hl ? `<span style="color:${d.color}">▮ 有相關電廠的縣市</span>` : '') + Object.keys(lgTxt).filter(k => used.has(k)).map(k => `<span style="color:${d.color}">${lgTxt[k]}</span>`).join('');
+      el.innerHTML = `
+        <div class="text-xs font-black text-slate-700 mb-1">🗺️ 台灣的${d.title}在哪裡？</div>
+        <svg viewBox="0 30 1100 1450" class="w-full max-w-[300px] mx-auto block" role="img" aria-label="台灣${d.title}分布示意圖">
+          <rect x="0" y="30" width="1100" height="1450" rx="40" fill="#e0f2fe"/>
+          ${twCountySvg(d)}
+          ${g}
+        </svg>
+        <div class="flex flex-wrap gap-x-3 gap-y-0.5 justify-center text-[11px] font-black mt-1">${legend}</div>
+        <p class="text-[11px] sm:text-xs text-slate-700 leading-relaxed mt-1.5 font-bold">${d.note}</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">※ 縣市界線依提供的行政區圖繪製，電廠位置為示意、不精確，實際請以台電、經濟部公告為準（資料整理至 2026 年底）。</p>`;
+    }
+
+    // 初始化
+    window.onload = function () {
+      selectGenPart('rotor');
+      setGenViewMode('cutaway');
+      selectThermalFuel('coal_oil');
+      selectFluidMode('wind');
+      renderTwMap('so-tw-map', TW_DATA.solar);
+      renderKidQuiz();
+      requestAnimationFrame(updateAnimations);
+    };
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const wrap = document.getElementById('gen3dWrap'), svg = document.getElementById('generatorSvg');
+  if (!wrap || !svg || typeof THREE === 'undefined') return;           // 沒載入 three.js 就維持原本 2D 圖
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const cv = renderer.domElement; cv.style.display = 'block'; cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+  wrap.insertBefore(cv, wrap.firstChild);
+
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 2, 0.1, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(4, 7, 6); scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0x93c5fd, 0.35); dl2.position.set(-5, 2, -4); scene.add(dl2);
+  const bulbLight = new THREE.PointLight(0xfde047, 0, 4); bulbLight.position.set(3.6, -1.0, 1); scene.add(bulbLight);
+
+  const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: 0.35, roughness: 0.5 }, o || {}));
+  const mats = {
+    casing: M(0x64748b, { metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
+    base: M(0x475569), shaft: M(0x94a3b8, { metalness: 0.7, roughness: 0.3 }), turb: M(0x22d3ee, { metalness: 0.55, roughness: 0.3 }), turbHub: M(0x0c4a6e, { metalness: 0.6, roughness: 0.35 }), turbRing: M(0xbae6fd, { metalness: 0.7, roughness: 0.25 }),
+    bearing: M(0x10b981), N: M(0xf43f5e, { side: THREE.DoubleSide }), S: M(0x1d6bff, { side: THREE.DoubleSide }),
+    wire: M(0xfbbf24), outlet: M(0xf59e0b), wind: M(0x7c2d12)
+  };
+  const root = new THREE.Group(); scene.add(root);
+  const spin = new THREE.Group(); root.add(spin);
+  const pick = [];
+  const add = (geo, mat, part, parent, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0);
+    m.userData.part = part; (parent || root).add(m); pick.push(m); return m;
+  };
+  const rx = g => { g.rotateZ(Math.PI / 2); return g; };          // 讓圓柱的軸線沿著 X 軸
+
+  // 底座與外殼（外殼上的圓環＝散熱片）
+  add(new THREE.BoxGeometry(3.8, 0.3, 1.7), mats.base, 'base', root, 0, -1.52, 0);
+  const casingMeshes = [add(rx(new THREE.CylinderGeometry(1.25, 1.25, 3, 48)), mats.casing, 'casing')];
+  for (let i = 0; i < 11; i++) casingMeshes.push(add(rx(new THREE.CylinderGeometry(1.36, 1.36, 0.07, 48)), mats.casing, 'casing', root, -1.3 + i * 0.26, 0, 0));
+
+  // 會轉的部分：轉軸、N/S 磁鐵轉子、外部動力渦輪
+  add(rx(new THREE.CylinderGeometry(0.13, 0.13, 5.5, 24)), mats.shaft, 'shaft', spin, -0.45, 0, 0);
+  add(rx(new THREE.CylinderGeometry(0.68, 0.68, 1.7, 32, 1, false, 0, Math.PI)), mats.N, 'rotor', spin);
+  add(rx(new THREE.CylinderGeometry(0.68, 0.68, 1.7, 32, 1, false, Math.PI, Math.PI)), mats.S, 'rotor', spin);
+  const turb = new THREE.Group(); turb.position.set(-3.35, 0, 0); spin.add(turb);
+  add(rx(new THREE.CylinderGeometry(0.22, 0.22, 0.4, 24)), mats.turbHub, 'shaft', turb);
+  const nose = new THREE.ConeGeometry(0.22, 0.4, 24); nose.rotateZ(Math.PI / 2); add(nose, mats.turbHub, 'shaft', turb, -0.4, 0, 0);   // 前端錐形導流罩
+  add(rx(new THREE.CylinderGeometry(0.6, 0.6, 0.05, 40)), mats.turbHub, 'shaft', turb, 0.12, 0, 0);                                    // 後擋盤
+  const ringG = new THREE.TorusGeometry(0.68, 0.045, 10, 48); ringG.rotateY(Math.PI / 2); add(ringG, mats.turbRing, 'shaft', turb, -0.02, 0, 0);   // 外圍護環
+  for (let k = 0; k < 12; k++) {                                                                                                        // 12 片傾斜葉片
+    const g = new THREE.Group(); g.rotation.x = k * Math.PI / 6; turb.add(g);
+    const b = add(new THREE.BoxGeometry(0.06, 0.5, 0.2), mats.turb, 'shaft', g, -0.02, 0.43, 0); b.rotation.y = 0.65;
+  }
+
+  // 滾珠軸承（轉軸穿過外殼的左右兩端）
+  [-1.38, 1.38].forEach(x => add(rx(new THREE.CylinderGeometry(0.32, 0.32, 0.3, 24)), mats.bearing, 'bearing', root, x, 0, 0));
+
+  // 銅線圈定子（8 組，不會動；磁極經過時會發亮）
+  const coilMats = [];
+  for (let i = 0; i < 8; i++) {
+    const g = new THREE.Group(); g.rotation.x = i * Math.PI / 4; root.add(g);
+    const m = M(0xd97706, { metalness: 0.5, roughness: 0.35 }); coilMats.push(m);
+    add(new THREE.BoxGeometry(1.7, 0.3, 0.44), m, 'stator', g, 0, 1.0, 0);
+    for (let k = -2; k <= 2; k++) add(new THREE.BoxGeometry(0.05, 0.34, 0.48), mats.wind, 'stator', g, k * 0.32, 1.0, 0);
+  }
+
+  // 電力出口、電線（含電寶寶行進路線）、房子
+  add(new THREE.BoxGeometry(0.8, 0.45, 0.6), mats.outlet, 'wire', root, 0, 1.5, 0);
+  const P = [[0, 1.72, 0], [0, 2.15, 0], [3.6, 2.15, 0], [3.6, -0.12, 0]].map(p => new THREE.Vector3(p[0], p[1], p[2]));
+  const lens = []; let total = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i], b = P[i + 1], len = a.distanceTo(b); lens.push(len); total += len;
+    const geo = new THREE.CylinderGeometry(0.05, 0.05, len, 10);
+    if (Math.abs(b.x - a.x) > 0.001) geo.rotateZ(Math.PI / 2);
+    add(geo, mats.wire, 'wire', root, (a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+    add(new THREE.SphereGeometry(0.05, 10, 8), mats.wire, 'wire', root, b.x, b.y, 0);
+  }
+  const wirePos = u => { let d = (u % 1) * total, i = 0; while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; } return new THREE.Vector3().lerpVectors(P[i], P[i + 1], Math.min(d / lens[i], 1)); };
+  add(new THREE.BoxGeometry(1.1, 0.8, 0.9), M(0xe2e8f0), 'wire', root, 3.6, -1.15, 0);
+  const roof = add(new THREE.ConeGeometry(0.95, 0.6, 4), M(0xf97316), 'wire', root, 3.6, -0.45, 0); roof.rotation.y = Math.PI / 4;
+  const winMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), winMat); win.position.set(3.6, -1.1, 0.46); root.add(win);
+  const grid = new THREE.GridHelper(16, 32, 0x334155, 0x1e293b); grid.position.set(0.5, -1.55, 0); scene.add(grid);
+
+  const eMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true });
+  const electrons = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), eMat); scene.add(m); electrons.push(m); }
+
+  // 文字標籤
+  function label(text, color, sx, depth) {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 72; const x = c.getContext('2d');
+    x.fillStyle = 'rgba(15,23,42,.85)'; x.fillRect(0, 0, 320, 72);
+    x.strokeStyle = color; x.lineWidth = 4; x.strokeRect(2, 2, 316, 68);
+    x.fillStyle = color; x.font = 'bold 30px "Noto Sans TC","Microsoft JhengHei",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 160, 38);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: !!depth }));
+    s.scale.set(sx, sx * 72 / 320, 1); s.renderOrder = 10; return s;
+  }
+  const labelsIn = [], put = (s, x, y, z, parent, inside) => { s.position.set(x, y, z); (parent || scene).add(s); if (inside) labelsIn.push(s); return s; };
+  put(label('外部動力渦輪', '#7dd3fc', 1.7), -3.35, -1.15, 0);
+  put(label('⚡ 電力出口', '#fbbf24', 1.5), 0, 2.6, 0);
+  put(label('送到你家', '#bae6fd', 1.4), 3.6, -1.95, 0);
+  put(label('🛼 滾珠軸承', '#6ee7b7', 1.5), 1.45, -0.95, 0.4, null, true);
+  put(label('銅線圈定子（不會動）', '#fcd34d', 2.1), -0.9, 1.45, 1.1, null, true);
+  put(label('N', '#fda4af', 0.5, true), 0, 0.98, 0, spin, true);
+  put(label('S', '#93c5fd', 0.5, true), 0, -0.98, 0, spin, true);
+
+  // 拖曳旋轉、滾輪縮放、點選零件
+  const st = { th: 0.55, ph: 1.2, zoom: 1, drag: false, x: 0, y: 0, moved: 0, user: false };
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  cv.addEventListener('pointerdown', e => { st.drag = true; st.x = e.clientX; st.y = e.clientY; st.moved = 0; cv.style.cursor = 'grabbing'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => {
+    if (!st.drag) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y; st.x = e.clientX; st.y = e.clientY;
+    st.moved += Math.abs(dx) + Math.abs(dy); st.user = true;
+    st.th -= dx * 0.008; st.ph = Math.min(1.75, Math.max(0.35, st.ph - dy * 0.006));
+  });
+  cv.addEventListener('pointerup', e => {
+    st.drag = false; cv.style.cursor = 'grab';
+    if (st.moved < 5) {
+      const r = cv.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(pick, false)[0];
+      if (hit) window.selectGenPart(hit.object.userData.part);
+    }
+  });
+  cv.addEventListener('wheel', e => { e.preventDefault(); st.zoom = Math.min(1.4, Math.max(0.55, st.zoom * (1 + e.deltaY * 0.001))); }, { passive: false });
+
+  // 外觀 / 透視 模式
+  const G3 = window.G3 = {};
+  G3.setMode = mode => {
+    const ex = mode === 'exterior';
+    mats.casing.opacity = ex ? 1 : 0.2; mats.casing.transparent = !ex; mats.casing.depthWrite = ex; mats.casing.needsUpdate = true;
+    casingMeshes.forEach(m => { m.raycast = ex ? THREE.Mesh.prototype.raycast : function () {}; });   // 透視時可直接點到裡面的零件
+    labelsIn.forEach(s => { s.visible = !ex; });
+  };
+
+  const baseEm = new Map([[mats.N, [0.3, 0.03, 0.07]], [mats.S, [0.03, 0.18, 0.62]]]);   // 讓 N/S 顏色更鮮明
+  const partMats = { rotor: [mats.N, mats.S], stator: coilMats.concat([mats.wind]), shaft: [mats.shaft, mats.turb, mats.turbHub, mats.turbRing], bearing: [mats.bearing], casing: [mats.casing], base: [mats.base], wire: [mats.wire, mats.outlet] };
+  let lw = 0, lh = 0, last = performance.now(), phase = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (wrap.classList.contains('hidden') || wrap.offsetParent === null) { last = now; return; }
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (w && h && (w !== lw || h !== lh)) { lw = w; lh = h; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const s = (appState.genSpeed || 0) / 100, ang = appState.genAngle || 0;
+    spin.rotation.x = ang;
+    phase += s * dt * 0.45;
+    electrons.forEach((m, i) => { m.position.copy(wirePos(phase + i / electrons.length)); });
+    eMat.opacity = s === 0 ? 0.25 : 1;
+    winMat.color.setRGB(0.2 + 0.8 * s, 0.2 + 0.7 * s, 0.15 + 0.1 * s); bulbLight.intensity = s * 1.4;
+    const pulse = 0.2 + 0.14 * Math.sin(now * 0.006), sel = appState.genPart;
+    Object.keys(partMats).forEach(k => partMats[k].forEach((m, i) => {
+      const be = baseEm.get(m) || [0, 0, 0]; let r = be[0], g = be[1];
+      if (k === 'stator' && i < 8) { const c = Math.pow(Math.cos(ang - i * Math.PI / 4), 2) * s; r = 0.8 * c; g = 0.35 * c; }
+      if (k === sel) { r += pulse; g += pulse * 0.75; }
+      m.emissive.setRGB(r, g, be[2]);
+    }));
+    const asp = w / h || 2, r0 = Math.max(8.2, 14 / asp) * st.zoom, th = st.th + (st.user ? 0 : Math.sin(now * 0.0004) * 0.15);
+    cam.position.set(0.5 + r0 * Math.sin(st.ph) * Math.sin(th), 0.2 + r0 * Math.cos(st.ph), r0 * Math.sin(st.ph) * Math.cos(th));
+    cam.lookAt(0.5, 0.2, 0);
+    renderer.render(scene, cam);
+  }
+  requestAnimationFrame(frame);
+
+  // 接上原本的視角切換：外觀／透視 → 3D；原理圖 → 維持 2D
+  const origSet = window.setGenViewMode;
+  window.setGenViewMode = function (mode) {
+    origSet(mode);
+    const d3 = mode !== 'principle';
+    svg.classList.toggle('hidden', d3); wrap.classList.toggle('hidden', !d3);
+    if (d3) { G3.setMode(mode); document.getElementById('gen-view-caption').textContent += ' 🖱️ 拖曳可以轉動視角！'; }
+  };
+  window.setGenViewMode(appState.genView || 'cutaway');
+})();
+</script>
+</body>
+</html>
