@@ -201,9 +201,9 @@
           { step: '3', title: '微小原子的巨大力量', desc: '鈾原子的原子核非常重且脆弱，只要被打擊就會裂開並釋放出質量轉換後的龐大熱能。' }
         ],
         mechanism: [
-          { step: '1', title: '中子撞擊觸發核分裂', desc: '在反應爐裡發射一顆微小的中子撞擊鈾-235原子核，原子核裂開成兩半並釋放超強熱能與更多中子。' },
-          { step: '2', title: '連鎖反應加熱密閉水', desc: '中子繼續撞擊其他鈾原子形成「連鎖反應」，產生的熱量加熱密閉一組高壓水迴路。' },
-          { step: '3', title: '熱交換產生蒸汽發電', desc: '超熱的高壓水透過熱交換管道將第二組水燒成蒸汽，推動汽輪機高速運轉發電。' }
+          { step: '1', title: '小中子撞裂鈾原子', desc: '在反應爐裡，用一顆很小很小的「中子」去撞鈾原子，鈾原子就會裂成兩半，同時放出很多熱和更多中子。' },
+          { step: '2', title: '連鎖反應把水加熱', desc: '放出來的中子又去撞別的鈾原子，一個撞一個，熱就越來越多，把爐裡的水燒得非常燙。這就叫「連鎖反應」。' },
+          { step: '3', title: '用燙水煮另一鍋水來發電', desc: '爐裡的燙水碰過核燃料，必須一直關在管子裡，不能跑出來。它流過金屬管，隔著管子把熱傳給外面另一鍋乾淨的水，把這鍋水煮成蒸汽。蒸汽會推動汽輪機轉動發電，用完後冷卻變回水，再回去繼續煮。' }
         ]
       },
 
@@ -449,8 +449,10 @@
 
             switch (activeEnergy.id) {
               case 'coal':
+                renderCoalPlant(ctx, width, height, t, 'coal');
+                break;
               case 'petroleum':
-                renderCoalPlant(ctx, width, height, t, 'fossil');
+                renderCoalPlant(ctx, width, height, t, 'petroleum');
                 break;
               case 'naturalGas':
                 renderGasCombinedCycle(ctx, width, height, t);
@@ -679,7 +681,7 @@
             const k = isPlaying ? Math.sin(t * 0.25 + i * 1.7) : 0;
             emoji('🔥', fx, 262 + (isPlaying ? -k * 2 : 0), 36, 1 + k * 0.06, 1 + k * 0.14);
           });
-          drawLabel(ctx, '燃燒煤炭與石油加熱', 149, 294, 14, '#fdba74', 'center');
+          drawLabel(ctx, heat === 'petroleum' ? '燃燒石油加熱' : '燃燒煤炭加熱', 149, 294, 14, '#fdba74', 'center');
         }
 
         // --- 蒸汽管 ---
@@ -1708,8 +1710,200 @@
       );
     }
 
+    // --- 能源分類圖（用程式繪製，含注音）---
+    const Zy = ({ w }) => <span>{w.map(([c]) => c).join('')}</span>;
+
+    const DIAGRAM_GROUPS = [
+      {
+        key: 'renewable',
+        title: [['再', 'ㄗㄞˋ'], ['生', 'ㄕㄥ'], ['能', 'ㄋㄥˊ'], ['源', 'ㄩㄢˊ']],
+        note: '綠色能源',
+        panel: 'bg-emerald-100',
+        head: 'bg-emerald-300 text-emerald-950',
+        pill: 'bg-emerald-500',
+        ring: 'border-emerald-300 text-emerald-600',
+        items: [
+          { id: 'solar', w: [['太', 'ㄊㄞˋ'], ['陽', 'ㄧㄤˊ'], ['能', 'ㄋㄥˊ']] },
+          { id: 'wind', w: [['風', 'ㄈㄥ'], ['能', 'ㄋㄥˊ']] },
+          { id: 'ocean', w: [['海', 'ㄏㄞˇ'], ['洋', 'ㄧㄤˊ'], ['能', 'ㄋㄥˊ']] },
+          { id: 'geothermal', w: [['地', 'ㄉㄧˋ'], ['熱', 'ㄖㄜˋ'], ['能', 'ㄋㄥˊ']] },
+          { id: 'hydro', w: [['水', 'ㄕㄨㄟˇ'], ['力', 'ㄌㄧˋ'], ['能', 'ㄋㄥˊ']] },
+          { id: 'biomass', w: [['生', 'ㄕㄥ'], ['質', 'ㄓˊ'], ['能', 'ㄋㄥˊ']] }
+        ]
+      },
+      {
+        key: 'non-renewable',
+        title: [['不', 'ㄅㄨˋ'], ['可', 'ㄎㄜˇ'], ['再', 'ㄗㄞˋ'], ['生', 'ㄕㄥ'], ['能', 'ㄋㄥˊ'], ['源', 'ㄩㄢˊ']],
+        panel: 'bg-yellow-100',
+        head: 'bg-amber-200 text-amber-950',
+        pill: 'bg-orange-500',
+        ring: 'border-orange-300 text-orange-600',
+        items: [
+          { id: 'petroleum', w: [['石', 'ㄕˊ'], ['油', 'ㄧㄡˊ']] },
+          { id: 'coal', w: [['煤', 'ㄇㄟˊ'], ['炭', 'ㄊㄢˋ']] },
+          { id: 'naturalGas', w: [['天', 'ㄊㄧㄢ'], ['然', 'ㄖㄢˊ'], ['氣', 'ㄑㄧˋ']] },
+          { id: 'nuclear', w: [['核', 'ㄏㄜˊ'], ['能', 'ㄋㄥˊ']] }
+        ]
+      }
+    ];
+
+    function EnergyClassDiagram({ onSelect }) {
+      return (
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 md:p-8">
+          <div class="flex flex-col items-center">
+            <div class="relative z-10 px-8 md:px-10 py-2 rounded-xl bg-pink-500 text-white text-2xl md:text-3xl font-black shadow-md">
+              <Zy w={[['能', 'ㄋㄥˊ'], ['源', 'ㄩㄢˊ']]} />
+            </div>
+            <div class="-mt-5 w-1/2 h-12 border-t-[10px] border-x-[10px] border-pink-200 rounded-t-3xl"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-10 -mt-6">
+            {DIAGRAM_GROUPS.map((g) => (
+              <div key={g.key} class={`relative rounded-3xl ${g.panel} px-4 md:px-5 pt-9 pb-5 mt-1`}>
+                <div class={`absolute left-1/2 -translate-x-1/2 -top-5 whitespace-nowrap px-5 py-1.5 rounded-xl ${g.head} text-xl md:text-2xl font-black shadow`}>
+                  <Zy w={g.title} />
+                  {g.note && <span class="ml-2 text-base md:text-lg font-bold">（{g.note}）</span>}
+                </div>
+                <div class="grid grid-cols-2 gap-3 md:gap-4">
+                  {g.items.map((it) => (
+                    <button
+                      key={it.id}
+                      onClick={() => onSelect && onSelect(it.id)}
+                      class="flex items-center text-left active:scale-95 transition-transform"
+                    >
+                      <span class={`relative z-10 w-12 h-12 md:w-14 md:h-14 rounded-full bg-white border-4 ${g.ring} flex items-center justify-center text-xl md:text-2xl shrink-0 shadow`}>
+                        <i class={`fa-solid ${ENERGIES_DATA[it.id].icon}`}></i>
+                      </span>
+                      <span class={`-ml-4 pl-6 pr-4 py-1.5 rounded-r-full ${g.pill} text-white text-lg md:text-xl font-black flex-1 text-center whitespace-nowrap`}>
+                        <Zy w={it.w} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p class="text-center text-sm md:text-base font-bold text-slate-500 mt-5">點一下圖裡的能源，就可以直接去看它的介紹。</p>
+        </div>
+      );
+    }
+
+    // --- 能源總表（開頭畫面）---
+    const OVERVIEW_INFO = {
+      coal: {
+        power: '燃燒煤炭把水煮成蒸汽，推動汽輪機發電。',
+        other: '煉鋼（先把煤變成焦炭）、水泥廠與工廠鍋爐的燃料、化學原料。'
+      },
+      petroleum: {
+        power: '燃燒燃油煮沸水，蒸汽推動汽輪機發電；柴油發電機也可以備用。',
+        other: '汽油、柴油讓車、船、飛機前進；還能做塑膠、化學纖維、柏油和潤滑油。'
+      },
+      naturalGas: {
+        power: '燃燒推動燃氣渦輪機，排出的餘熱再煮水發電（複循環）。',
+        other: '家裡煮飯、燒熱水的瓦斯；工廠燃料；化學原料與肥料。'
+      },
+      nuclear: {
+        power: '鈾分裂產生的熱把水煮成蒸汽，推動汽輪機發電。',
+        other: '醫院的放射治療與檢查、醫療用品與食品殺菌、核動力船艦與科學研究。'
+      },
+      solar: {
+        power: '太陽能板直接把陽光變成電。',
+        other: '太陽能熱水器燒熱水、曬衣服和曬乾農產品、讓植物行光合作用、帶來溫暖。'
+      },
+      wind: {
+        power: '風吹轉風機葉片，帶動發電機發電。',
+        other: '用風車抽水、磨穀物；風也能推動帆船前進。'
+      },
+      ocean: {
+        power: '利用潮汐、波浪的力量推動機組發電。',
+        other: '海水淡化（研究中）；了解潮汐和波浪，也能幫助航海與海邊安全。'
+      },
+      geothermal: {
+        power: '地底的高溫蒸汽直接衝轉汽輪機發電。',
+        other: '泡溫泉、溫室與房屋取暖、養殖池保溫、烘乾食物。'
+      },
+      hydro: {
+        power: '水從高處衝下來，推動水輪機發電。',
+        other: '水庫蓄水供給民生與灌溉用水、調節洪水、觀光與休閒。'
+      },
+      biomass: {
+        power: '沼氣推動引擎發電，或燃燒木屑顆粒煮水發電。',
+        other: '引擎或鍋爐的廢熱可以供熱；處理廚餘與糞便；發酵剩下的沼渣可以當肥料。'
+      }
+    };
+
+    function EnergyOverview({ onSelect }) {
+      const groups = [
+        { key: 'non-renewable', title: '⚫ 不可再生能源', sub: '用完就沒有了', head: 'bg-amber-800', border: 'border-amber-300' },
+        { key: 'renewable', title: '🟢 可再生能源', sub: '大自然會一直補充', head: 'bg-emerald-700', border: 'border-emerald-300' }
+      ];
+      return (
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 md:p-8 space-y-3">
+            <h2 class="ipad-title font-black text-slate-900 flex items-center gap-3">
+              <i class="fa-solid fa-table-list text-amber-500"></i>
+              能源總表：認識地球上的 10 種能源
+            </h2>
+            <p class="ipad-body text-slate-700 font-medium">
+              能源除了可以<span class="font-black text-amber-700">⚡ 發電</span>，還有很多<span class="font-black text-sky-700">🏠 發電以外的用途</span>喔！
+              看完總表後，<span class="font-black">點一下想看的能源</span>，就能看到它是怎麼變成電的。
+            </p>
+          </div>
+
+          <EnergyClassDiagram onSelect={onSelect} />
+
+          {groups.map((g) => (
+            <div key={g.key} class={`bg-white rounded-3xl shadow-md border-2 ${g.border} overflow-hidden`}>
+              <div class={`${g.head} text-white px-6 py-4 flex items-center justify-between`}>
+                <h3 class="ipad-subtitle font-black">{g.title}</h3>
+                <span class="text-base font-bold text-white/90">{g.sub}</span>
+              </div>
+
+              <div class="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-100 border-b border-slate-200 text-base font-black text-slate-700">
+                <div class="col-span-3">能源</div>
+                <div class="col-span-4">⚡ 怎麼發電</div>
+                <div class="col-span-5">🏠 發電以外的功能</div>
+              </div>
+
+              {Object.keys(ENERGIES_DATA)
+                .filter((k) => ENERGIES_DATA[k].category === g.key)
+                .map((k) => {
+                  const e = ENERGIES_DATA[k];
+                  const info = OVERVIEW_INFO[k];
+                  return (
+                    <button
+                      key={k}
+                      onClick={() => onSelect(k)}
+                      class="w-full text-left grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 px-6 py-5 border-b border-slate-200 last:border-b-0 hover:bg-sky-50 active:bg-sky-100 transition-colors items-start"
+                    >
+                      <div class="md:col-span-3 flex items-center gap-3">
+                        <div class={`w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shrink-0 ${e.badgeBg}`}>
+                          <i class={`fa-solid ${e.icon}`}></i>
+                        </div>
+                        <div>
+                          <div class="text-xl font-black text-slate-900 leading-tight">{e.name}</div>
+                          <div class="text-sm font-bold text-sky-700 flex items-center gap-1">
+                            看詳細介紹 <i class="fa-solid fa-circle-chevron-right"></i>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="md:col-span-4 ipad-body text-slate-800">
+                        <span class="md:hidden font-black text-amber-700">⚡ 怎麼發電：</span>{info.power}
+                      </div>
+                      <div class="md:col-span-5 ipad-body text-slate-800">
+                        <span class="md:hidden font-black text-sky-700">🏠 發電以外：</span>{info.other}
+                      </div>
+                    </button>
+                  );
+                })}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
     function App() {
-      const [mainTab, setMainTab] = useState('non-renewable'); // 'non-renewable', 'renewable', 'game'
+      const [mainTab, setMainTab] = useState('overview'); // 'overview', 'non-renewable', 'renewable', 'game'
       const [selectedEnergyId, setSelectedEnergyId] = useState('coal');
       const [isPlayingSim, setIsPlayingSim] = useState(true);
       const [simStepIndex, setSimStepIndex] = useState(0);
@@ -1732,6 +1926,13 @@
         if (tab === 'renewable') setSelectedEnergyId('solar');
       };
 
+      const handleOverviewSelect = (id) => {
+        setMainTab(ENERGIES_DATA[id].category);
+        handleEnergySelect(id);
+        setShowPhotos(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
       return (
         <div class="min-h-screen flex flex-col pb-12">
           {/* Top Banner Navigation Header */}
@@ -1750,7 +1951,17 @@
               </div>
 
               {/* Navigation Tabs (Enlarged Buttons) */}
-              <nav class="flex items-center bg-slate-100 p-2 rounded-2xl border border-slate-200 gap-1.5">
+              <nav class="flex flex-wrap justify-center items-center bg-slate-100 p-2 rounded-2xl border border-slate-200 gap-1.5">
+                <button
+                  onClick={() => handleMainTabChange('overview')}
+                  class={`px-5 py-2.5 rounded-xl font-black text-base transition-all flex items-center gap-2 ${
+                    mainTab === 'overview'
+                      ? 'bg-sky-600 text-white shadow-md'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <i class="fa-solid fa-table-list text-sm"></i> 能源總表
+                </button>
                 <button
                   onClick={() => handleMainTabChange('non-renewable')}
                   class={`px-5 py-2.5 rounded-xl font-black text-base transition-all flex items-center gap-2 ${
@@ -1787,10 +1998,18 @@
 
           {/* Main Body Area */}
           <main class="flex-grow max-w-6xl w-full mx-auto px-4 pt-6 space-y-6">
-            {mainTab !== 'game' ? (
+            {mainTab === 'overview' ? (
+              <EnergyOverview onSelect={handleOverviewSelect} />
+            ) : mainTab !== 'game' ? (
               <>
                 {/* Selector Chips Grid */}
                 <div class="bg-white p-5 rounded-3xl shadow-md border border-slate-200 space-y-3.5">
+                  <button
+                    onClick={() => handleMainTabChange('overview')}
+                    class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-800 font-black text-base flex items-center gap-2 transition-all"
+                  >
+                    <i class="fa-solid fa-arrow-left"></i> 回到能源總表
+                  </button>
                   <div class="flex items-center justify-between">
                     <span class="text-sm font-black text-slate-600 uppercase tracking-wider">
                       請點選下方能源圖示切換觀看：
