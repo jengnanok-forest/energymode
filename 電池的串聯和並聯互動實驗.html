@@ -143,6 +143,14 @@
   .flow.on{ opacity:.95; animation:flowmove var(--flow-speed,1.4s) linear infinite; }
   .flow.reverse{ animation-direction:reverse; }
   @keyframes flowmove{ to{ stroke-dashoffset:-26.1; } }
+  .dir-arrow{
+    opacity:0; pointer-events:none;
+    transform-box:fill-box; transform-origin:center;
+    transition:opacity .3s ease, transform .45s ease;
+  }
+  .dir-arrow polygon{ fill:#e08a00; stroke:#ffffff; stroke-width:2.5; stroke-linejoin:round; }
+  .flow-on .dir-arrow{ opacity:1; }
+  .flow-rev .dir-arrow{ transform:rotate(180deg); }
 
   .battery{ cursor:pointer; }
   .battery .flip{
@@ -206,6 +214,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .flow.on{ animation:none; }
+    .dir-arrow{ transition:none; }
     .heat path{ animation:none; }
     .battery .flip, button{ transition:none; }
   }
@@ -218,6 +227,7 @@
   <p class="intro">
     這是課本裡的兩個電路。<span class="tap-hint">點一下電池</span>（或按電池下方的按鈕），
     就可以把那顆電池的<strong>正負極互換</strong>，看看燈泡會變亮、變暗，還是熄滅！
+    圖中的黃色小圓點和橘色箭頭表示電流方向：<strong>電流從正極流出，經過燈泡，再回到負極。</strong>
   </p>
 
   <div class="global-controls">
@@ -254,7 +264,10 @@
           <path class="wire wire-red"   d="M498 262 H548 V148 H344"/>
           <line x1="296" y1="262" x2="332" y2="262" stroke="#8b939b" stroke-width="7" stroke-linecap="round"/>
           <!-- 電流動畫 -->
-          <path class="flow" id="flow-series" d="M344 148 H548 V262 H498 M118 262 H78 V148 H298"/>
+          <path class="flow" id="flow-series" d="M498 262 H548 V148 H344 M298 148 H78 V262 H118"/>
+          <!-- 電流方向箭頭：右線向上（正極流出）、左線向下（回到負極） -->
+          <g class="dir-arrow" aria-hidden="true"><polygon points="548,186 535,212 561,212"/></g>
+          <g class="dir-arrow" aria-hidden="true"><polygon points="78,224 65,198 91,198"/></g>
 
           <!-- 燈泡 -->
           <g aria-hidden="true">
@@ -360,8 +373,13 @@
           <path class="wire wire-black" d="M110 338 V362 H310 V156"/>
           <path class="wire wire-black" d="M530 338 V362 H330 V156"/>
           <!-- 電流動畫 -->
-          <path class="flow" id="flow-parallel-l" d="M302 132 H110 V162 M110 338 V362 H310 V156"/>
-          <path class="flow" id="flow-parallel-r" d="M338 132 H530 V162 M530 338 V362 H330 V156"/>
+          <path class="flow" id="flow-parallel-l" d="M110 162 V132 H302 M310 156 V362 H110 V338"/>
+          <path class="flow" id="flow-parallel-r" d="M530 162 V132 H338 M330 156 V362 H530 V338"/>
+          <!-- 電流方向箭頭：上線流向燈泡（正極流出）、下線分流回負極 -->
+          <g class="dir-arrow" aria-hidden="true"><polygon points="222,132 198,120 198,144"/></g>
+          <g class="dir-arrow" aria-hidden="true"><polygon points="418,132 442,120 442,144"/></g>
+          <g class="dir-arrow" aria-hidden="true"><polygon points="188,362 212,350 212,374"/></g>
+          <g class="dir-arrow" aria-hidden="true"><polygon points="452,362 428,350 428,374"/></g>
 
           <!-- 燈泡 -->
           <g aria-hidden="true">
@@ -527,7 +545,9 @@
     if (same){
       wrap.setAttribute("data-bulb","bright");
       flow.classList.add("on");
-      flow.classList.toggle("reverse", state.s1); // 兩顆一起反過來，電流方向相反
+      flow.classList.toggle("reverse", state.s1); // 兩顆一起反過來，電流改從新的正極（左端）流出
+      wrap.classList.add("flow-on");
+      wrap.classList.toggle("flow-rev", state.s1);
       flow.style.setProperty("--flow-speed","0.55s");
       setStat("series-voltage","3.0 V","ok");
       setStat("series-bulb","最亮","ok");
@@ -539,6 +559,7 @@
     } else {
       wrap.setAttribute("data-bulb","off");
       flow.classList.remove("on");
+      wrap.classList.remove("flow-on");
       setStat("series-voltage","0 V","warn");
       setStat("series-bulb","熄滅","warn");
       setStat("series-circuit-state","導線有接通，但沒有電流","warn");
@@ -560,6 +581,8 @@
     batteries.p2.el.classList.toggle("hot", !same);
     if (same){
       wrap.setAttribute("data-bulb","normal");
+      wrap.classList.add("flow-on");
+      wrap.classList.toggle("flow-rev", state.p1); // 兩顆一起反過來，電流改從新的正極（下方）流出
       flows.forEach(function(f){
         f.classList.add("on");
         f.classList.toggle("reverse", state.p1);
@@ -574,6 +597,7 @@
         : "用電線連接電池和燈泡，各自形成通路，共有兩個通路，稱為<strong>電池並聯</strong>。電壓還是 1.5 V，燈泡和一顆電池一樣亮，但兩顆一起分擔，<strong>可以用比較久</strong>。";
     } else {
       wrap.setAttribute("data-bulb","short");
+      wrap.classList.remove("flow-on");
       flows.forEach(function(f){ f.classList.remove("on"); });
       setStat("parallel-voltage","短路！","bad");
       setStat("parallel-bulb","熄滅（短路）","bad");
