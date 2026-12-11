@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動式物理電路模擬器：電池串並聯與燈泡串並聯</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* Top Page Tabs */
+    .top-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #334155;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Mode Selector Grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+
+    .mode-card.active-series {
+      border-color: var(--success);
+      background: linear-gradient(180deg, #ffffff 0%, var(--success-light) 100%);
+    }
+
+    .mode-card.active-parallel {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, var(--primary-light) 100%);
+    }
+
+    .mode-card.active-short {
+      border-color: var(--danger);
+      background: linear-gradient(180deg, #ffffff 0%, var(--danger-light) 100%);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .badge-series {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-parallel {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-short {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .mode-card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .mode-card p {
+      font-size: 0.88rem;
+      color: #475569;
+    }
+
+    /* Main Interactive Canvas Card */
+    .stage-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .status-banner {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-light);
+      transition: background-color 0.25s ease;
+    }
+
+    .status-banner.state-series {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .status-banner.state-parallel {
+      background-color: #eff6ff;
+      color: #1e40af;
+    }
+
+    .status-banner.state-short {
+      background-color: #fef2f2;
+      color: #991b1b;
+    }
+
+    .status-banner.state-cancel {
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+
+    .status-text {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-control {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .btn-control:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-control.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 20px;
+    }
+
+    svg#circuitSvg {
+      width: 100%;
+      max-width: 900px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .interactive-target {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .interactive-target:hover {
+      filter: brightness(1.04);
+    }
+
+    .action-buttons-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 720px;
+      padding: 0 20px;
+      margin-top: 6px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background: #f1f5f9;
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    .btn-action.removed {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    .btn-action.flip-primary {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-action.flip-primary:hover {
+      background: #fef3c7;
+    }
+
+    /* Info & Rule Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-light);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+    }
+
+    .path-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .path-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: #334155;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 4px solid #cbd5e1;
+    }
+
+    .path-steps li.step-danger {
+      background: #fef2f2;
+      border-left-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .path-steps li.step-success {
+      background: #f0fdf4;
+      border-left-color: var(--success);
+      color: #14532d;
+    }
+
+    .path-steps li.step-primary {
+      background: #eff6ff;
+      border-left-color: var(--primary);
+      color: #1e3a8a;
+    }
+
+    .rule-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: #78350f;
+      margin-bottom: 12px;
+    }
+
+    .rule-box strong {
+      color: #92400e;
+    }
+
+    .tip-list {
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+
+    .overheat-glow {
+      animation: pulseGlow 0.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ 互動式物理電路模擬器</h1>
+      <p>切換「電池串並聯」與「燈泡串並聯」分頁，觀察電流路徑、亮度變化與短路成因</p>
+    </header>
+
+    <!-- 頂部分頁切換 -->
+    <div class="top-tabs">
+      <button id="tabBtnBattery" class="tab-btn active" onclick="switchPage('battery')">
+        🔋 電池串並聯（含短路測試）
+      </button>
+      <button id="tabBtnBulb" class="tab-btn" onclick="switchPage('bulb')">
+        💡 燈泡串並聯（雙燈泡比較）
+      </button>
+    </div>
+
+    <!-- 分頁一模式卡片：電池串並聯 -->
+    <div id="batteryModeGrid" class="mode-grid">
+      <div id="cardBatSeries" class="mode-card active-series" onclick="setBatteryTopology('series')">
+        <span class="badge badge-series">✅ 串聯接法（電壓相加）</span>
+        <h2>1. 電池串聯接法</h2>
+        <p>A正極接B負極（頭尾相接），再分別接至燈泡的螺紋金屬殼與底部接點。可翻轉電池測試同向/反向效果。</p>
+      </div>
+
+      <div id="cardBatParallel" class="mode-card" onclick="setBatteryTopology('parallel')">
+        <span id="badgeBatParallel" class="badge badge-parallel">🔋 並聯接法（可翻轉觸發短路）</span>
+        <h2>2. 電池並聯接法（含短路測試）</h2>
+        <p>兩顆電池正極直連螺紋金屬殼、負極分別連至底部接點。試著翻轉其中一顆電池正負極，觀察短路如何發生！</p>
+      </div>
+    </div>
+
+    <!-- 分頁二模式卡片：燈泡串並聯 -->
+    <div id="bulbModeGrid" class="mode-grid" style="display:none;">
+      <div id="cardBulbSeries" class="mode-card active-series" onclick="setBulbTopology('series')">
+        <span class="badge badge-series">🕯️ 單一迴路（電壓平分）</span>
+        <h2>1. 燈泡串聯接法</h2>
+        <p>單一 1.5V 電池電流依序穿過燈泡 A 與燈泡 B（每顆分得 0.75V 微亮）。若斷開任一顆燈泡，整條迴路全滅！</p>
+      </div>
+
+      <div id="cardBulbParallel" class="mode-card" onclick="setBulbTopology('parallel')">
+        <span class="badge badge-parallel">☀️ 雙獨立支路（完整 1.5V）</span>
+        <h2>2. 燈泡並聯接法</h2>
+        <p>兩顆燈泡各自獨立接通電池正負極，每顆皆享完整 1.5V 發強光；斷開其中一顆燈泡，另一顆依然正常發亮！</p>
+      </div>
+    </div>
+
+    <!-- 主互動舞台 -->
+    <div class="stage-card">
+      <div id="statusBanner" class="status-banner state-series">
+        <div id="statusText" class="status-text">
+          ✅ 正常串聯通路（3V 高亮度）：電流確實流過燈絲，燈泡發出強光！
+        </div>
+        <div class="controls-group">
+          <button id="btnSlowMo" class="btn-control" onclick="toggleSlowMo()">
+            🐢 慢動作觀察
+          </button>
+          <button class="btn-control" onclick="resetCurrentPage()">
+            ↺ 恢復預設狀態
+          </button>
+        </div>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="circuitSvg" viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- 電池銅金色正極端漸層（直立） -->
+            <linearGradient id="copperGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b45309" />
+              <stop offset="35%" stop-color="#f59e0b" />
+              <stop offset="70%" stop-color="#d97706" />
+              <stop offset="100%" stop-color="#92400e" />
+            </linearGradient>
+            <!-- 橫置電池銅金色正極端漸層 -->
+            <linearGradient id="copperGradH" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#b45309" />
+              <stop offset="35%" stop-color="#f59e0b" />
+              <stop offset="70%" stop-color="#d97706" />
+              <stop offset="100%" stop-color="#92400e" />
+            </linearGradient>
+            <!-- 電池深色外殼漸層（直立） -->
+            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1e293b" />
+              <stop offset="35%" stop-color="#475569" />
+              <stop offset="70%" stop-color="#334155" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+            <!-- 橫置電池深色外殼漸層 -->
+            <linearGradient id="bodyGradH" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e293b" />
+              <stop offset="35%" stop-color="#475569" />
+              <stop offset="70%" stop-color="#334155" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+            <!-- 燈泡發光光暈（強光 / 中光 / 微亮） -->
+            <radialGradient id="bulbGlowStrong" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#fde047" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="bulbGlowNormal" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.88" />
+              <stop offset="55%" stop-color="#fde047" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="bulbGlowDim" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.65" />
+              <stop offset="55%" stop-color="#fde68a" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#fef3c7" stop-opacity="0" />
+            </radialGradient>
+            <!-- 短路發燙紅光 -->
+            <radialGradient id="overheatGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.55" />
+              <stop offset="65%" stop-color="#f87171" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+            </radialGradient>
+            <!-- 螺紋金屬殼漸層 -->
+            <linearGradient id="screwGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#64748b" />
+              <stop offset="30%" stop-color="#cbd5e1" />
+              <stop offset="65%" stop-color="#94a3b8" />
+              <stop offset="100%" stop-color="#475569" />
+            </linearGradient>
+          </defs>
+
+          <!-- ==================== 分頁一 SVG 群組：電池串並聯 ==================== -->
+          <g id="batteryPageSvg">
+            <g id="batGlowLayer">
+              <circle id="bulbHalo" cx="450" cy="115" r="105" fill="url(#bulbGlowStrong)" />
+              <g id="lightRays" stroke="#eab308" stroke-width="4" stroke-linecap="round">
+                <line x1="450" y1="14" x2="450" y2="30" />
+                <line x1="378" y1="42" x2="390" y2="54" />
+                <line x1="522" y1="42" x2="510" y2="54" />
+                <line x1="348" y1="115" x2="366" y2="115" />
+                <line x1="552" y1="115" x2="534" y2="115" />
+              </g>
+              <ellipse id="heatA" cx="150" cy="240" rx="75" ry="110" fill="url(#overheatGrad)" class="overheat-glow" style="display:none;" />
+              <ellipse id="heatB" cx="750" cy="240" rx="75" ry="110" fill="url(#overheatGrad)" class="overheat-glow" style="display:none;" />
+            </g>
+
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g id="batWireOutlines" stroke="#ffffff" stroke-width="10"></g>
+              <g id="batWireStrokes" stroke-width="6"></g>
+            </g>
+
+            <!-- 中央單燈泡 -->
+            <g id="batBulbGroup">
+              <path id="bulbGlass" d="M 402 155 C 385 135, 385 62, 450 62 C 515 62, 515 135, 498 155 Z"
+                    fill="#fef08a" stroke="#94a3b8" stroke-width="3" />
+              <polygon points="442,155 458,155 454,122 446,122" fill="rgba(255,255,255,0.65)" stroke="#cbd5e1" stroke-width="1.5" />
+              <g stroke="#334155" stroke-width="2">
+                <rect x="416" y="155" width="68" height="10" rx="3" fill="url(#screwGrad)" />
+                <path d="M 414 166 L 486 171 L 484 180 L 416 175 Z" fill="url(#screwGrad)" />
+                <path d="M 415 178 L 485 183 L 482 192 L 418 187 Z" fill="url(#screwGrad)" />
+                <path d="M 419 190 L 481 195 L 476 203 L 424 198 Z" fill="url(#screwGrad)" />
+              </g>
+              <polygon points="426,202 474,202 468,211 432,211" fill="#1e293b" />
+              <polygon points="434,211 466,211 460,221 440,221" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+            </g>
+
+            <g id="batBackParticlesLayer"></g>
+
+            <!-- 電池分頁內部導線 -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 448 214 L 448 168 L 438 152 L 438 102" stroke="#92400e" stroke-width="3.2" />
+              <path d="M 480 182 L 462 182 L 462 102" stroke="#92400e" stroke-width="3.2" />
+              <path id="filamentCoil" d="M 438 102 L 443 94 L 448 102 L 453 94 L 458 102 L 462 102"
+                    stroke="#ffffff" stroke-width="3.5" />
+            </g>
+
+            <g id="batFrontParticlesLayer"></g>
+
+            <!-- 構造標註 -->
+            <g font-size="13.5" font-weight="700" fill="#334155">
+              <line x1="464" y1="98" x2="545" y2="85" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4" />
+              <text x="552" y="89">內部鎢絲（高電阻發光）</text>
+              <line x1="485" y1="178" x2="545" y2="165" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4" />
+              <text x="552" y="169">螺紋金屬殼（接點 1）</text>
+              <line x1="464" y1="216" x2="545" y2="216" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4" />
+              <text x="552" y="220">底部金屬接點（接點 2）</text>
+            </g>
+
+            <g id="batteryAGroup" class="interactive-target" onclick="flipBattery('A')">
+              <rect x="96" y="144" width="108" height="196" rx="18" fill="rgba(251, 191, 36, 0.14)" />
+              <g id="batteryABody"></g>
+            </g>
+
+            <g id="batteryBGroup" class="interactive-target" onclick="flipBattery('B')">
+              <rect x="696" y="144" width="108" height="196" rx="18" fill="rgba(251, 191, 36, 0.14)" />
+              <g id="batteryBBody"></g>
+            </g>
+
+            <g id="batCenterBadgeGroup" transform="translate(235, 232)">
+              <rect id="batCenterBadgeBg" x="0" y="0" width="185" height="44" rx="22" fill="#ffffff" stroke="#16a34a" stroke-width="3" />
+              <text id="batCenterBadgeText" x="92.5" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#15803d">
+                ✅ 3V 正常通路
+              </text>
+            </g>
+
+            <g id="batTopTagGroup" transform="translate(332.5, 5)">
+              <rect x="0" y="0" width="235" height="32" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+              <text x="117.5" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">
+                A正極 ───▶ B負極（串聯）
+              </text>
+            </g>
+          </g>
+
+          <!-- ==================== 分頁二 SVG 群組：燈泡串並聯（無燈座設計） ==================== -->
+          <g id="bulbPageSvg" style="display:none;">
+            <!-- 燈泡 A、B 發光光暈 -->
+            <g id="bulbPageGlowLayer">
+              <circle id="haloBulbA" cx="270" cy="105" r="95" fill="url(#bulbGlowDim)" />
+              <g id="raysBulbA" stroke="#eab308" stroke-width="3.5" stroke-linecap="round">
+                <line x1="270" y1="14" x2="270" y2="28" />
+                <line x1="205" y1="38" x2="216" y2="49" />
+                <line x1="335" y1="38" x2="324" y2="49" />
+                <line x1="178" y1="105" x2="194" y2="105" />
+                <line x1="362" y1="105" x2="346" y2="105" />
+              </g>
+
+              <circle id="haloBulbB" cx="630" cy="105" r="95" fill="url(#bulbGlowDim)" />
+              <g id="raysBulbB" stroke="#eab308" stroke-width="3.5" stroke-linecap="round">
+                <line x1="630" y1="14" x2="630" y2="28" />
+                <line x1="565" y1="38" x2="576" y2="49" />
+                <line x1="695" y1="38" x2="684" y2="49" />
+                <line x1="538" y1="105" x2="554" y2="105" />
+                <line x1="722" y1="105" x2="706" y2="105" />
+              </g>
+            </g>
+
+            <!-- 燈泡分頁外部弧線導線層 -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g id="bulbWireOutlines" stroke="#ffffff" stroke-width="10"></g>
+              <g id="bulbWireStrokes" stroke-width="6"></g>
+            </g>
+
+            <!-- 燈泡 A（無燈座設計） -->
+            <g id="bulbAUnit" class="interactive-target" onclick="toggleBulbSocket('A')">
+              <g id="bulbABody">
+                <rect x="232" y="14" width="76" height="26" rx="13" fill="#1e293b" />
+                <text x="270" y="31" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">燈泡 A</text>
+
+                <path id="glassBulbA" d="M 224 146 C 208 126, 208 54, 270 54 C 332 54, 332 126, 316 146 Z"
+                      fill="#fef3c7" stroke="#94a3b8" stroke-width="3" />
+                <polygon points="262,146 278,146 274,114 266,114" fill="rgba(255,255,255,0.65)" stroke="#cbd5e1" stroke-width="1.5" />
+
+                <g stroke="#334155" stroke-width="2">
+                  <rect x="238" y="146" width="64" height="9" rx="3" fill="url(#screwGrad)" />
+                  <path d="M 236 156 L 304 161 L 302 170 L 238 165 Z" fill="url(#screwGrad)" />
+                  <path d="M 237 168 L 303 173 L 300 182 L 240 177 Z" fill="url(#screwGrad)" />
+                  <path d="M 241 180 L 299 185 L 294 193 L 246 188 Z" fill="url(#screwGrad)" />
+                </g>
+                <polygon points="248,192 292,192 286,200 254,200" fill="#1e293b" />
+                <polygon points="256,200 284,200 279,210 261,210" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 268 204 L 268 160 L 258 144 L 258 94" stroke="#92400e" stroke-width="3.2" />
+                  <path d="M 300 174 L 282 174 L 282 94" stroke="#92400e" stroke-width="3.2" />
+                  <path id="filamentBulbA" d="M 258 94 L 263 86 L 268 94 L 273 86 L 278 94 L 282 94"
+                        stroke="#ffffff" stroke-width="3.5" />
+                </g>
+              </g>
+            </g>
+
+            <!-- 燈泡 B（無燈座設計） -->
+            <g id="bulbBUnit" class="interactive-target" onclick="toggleBulbSocket('B')">
+              <g id="bulbBBody">
+                <rect x="592" y="14" width="76" height="26" rx="13" fill="#1e293b" />
+                <text x="630" y="31" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">燈泡 B</text>
+
+                <path id="glassBulbB" d="M 584 146 C 568 126, 568 54, 630 54 C 692 54, 692 126, 676 146 Z"
+                      fill="#fef3c7" stroke="#94a3b8" stroke-width="3" />
+                <polygon points="622,146 638,146 634,114 626,114" fill="rgba(255,255,255,0.65)" stroke="#cbd5e1" stroke-width="1.5" />
+
+                <g stroke="#334155" stroke-width="2">
+                  <rect x="598" y="146" width="64" height="9" rx="3" fill="url(#screwGrad)" />
+                  <path d="M 596 156 L 664 161 L 662 170 L 598 165 Z" fill="url(#screwGrad)" />
+                  <path d="M 597 168 L 663 173 L 660 182 L 600 177 Z" fill="url(#screwGrad)" />
+                  <path d="M 601 180 L 659 185 L 654 193 L 606 188 Z" fill="url(#screwGrad)" />
+                </g>
+                <polygon points="608,192 652,192 646,200 614,200" fill="#1e293b" />
+                <polygon points="616,200 644,200 639,210 621,210" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 628 204 L 628 160 L 618 144 L 618 94" stroke="#92400e" stroke-width="3.2" />
+                  <path d="M 660 174 L 642 174 L 642 94" stroke="#92400e" stroke-width="3.2" />
+                  <path id="filamentBulbB" d="M 618 94 L 623 86 L 628 94 L 633 86 L 638 94 L 642 94"
+                        stroke="#ffffff" stroke-width="3.5" />
+                </g>
+              </g>
+            </g>
+
+            <!-- 燈泡分頁動態電流粒子層 -->
+            <g id="bulbParticlesLayer"></g>
+
+            <!-- 單一標準 1.5V 電池（直立置於兩顆燈泡下方中央，可點擊互換正負極） -->
+            <g id="singleBatteryGroup" class="interactive-target" transform="translate(412, 246)" onclick="flipSingleBattery()">
+              <rect x="-10" y="-10" width="96" height="170" rx="18" fill="rgba(251, 191, 36, 0.14)" />
+              <g id="singleBatteryBody"></g>
+            </g>
+
+            <!-- 燈泡分頁中央狀態膠囊牌 -->
+            <g id="bulbCenterBadgeGroup" transform="translate(335, 116)">
+              <rect id="bulbCenterBadgeBg" x="0" y="0" width="230" height="40" rx="20" fill="#ffffff" stroke="#16a34a" stroke-width="2.8" />
+              <text id="bulbCenterBadgeText" x="115" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="#15803d">
+                🕯️ 串聯：電壓平分（微亮）
+              </text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- 分頁一底部操作按鈕列 -->
+        <div id="batButtonsBar" class="action-buttons-bar">
+          <button id="btnToggleBatA" class="btn-action" onclick="toggleBattery('A')">
+            🔌 移開 電池 A
+          </button>
+          <button class="btn-action flip-primary" onclick="flipBattery('A')">
+            🔄 互換 電池 A 正負極
+          </button>
+          <button class="btn-action flip-primary" onclick="flipBattery('B')">
+            🔄 互換 電池 B 正負極
+          </button>
+          <button id="btnToggleBatB" class="btn-action" onclick="toggleBattery('B')">
+            🔌 移開 電池 B
+          </button>
+        </div>
+
+        <!-- 分頁二底部操作按鈕列 -->
+        <div id="bulbButtonsBar" class="action-buttons-bar" style="display:none;">
+          <button id="btnToggleBulbA" class="btn-action" onclick="toggleBulbSocket('A')">
+            🔌 斷開 / 移開 燈泡 A
+          </button>
+          <button class="btn-action flip-primary" onclick="flipSingleBattery()">
+            🔄 互換 電池 正負極
+          </button>
+          <button id="btnToggleBulbB" class="btn-action" onclick="toggleBulbSocket('B')">
+            🔌 斷開 / 移開 燈泡 B
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下方路徑解析與判斷法則 -->
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>🔍 目前電路的電流路徑追蹤</h3>
+        <ul id="pathList" class="path-steps"></ul>
+      </div>
+
+      <div class="info-card">
+        <h3 id="ruleTitle">💡 判斷短路的黃金法則</h3>
+        <div id="ruleBox" class="rule-box"></div>
+        <ul id="tipList" class="tip-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全域分頁狀態
+    let currentPage = 'battery'; // 'battery' | 'bulb'
+    let slowMo = false;
+
+    // 分頁一狀態（電池串並聯）
+    let batTopology = 'series'; // 'series' | 'parallel'
+    let polA = 'up';            // 'up' (上正下負) | 'down' (上負下正)
+    let polB = 'down';
+    let batAIn = true;          // 電池 A 是否接在電路上
+    let batBIn = true;          // 電池 B 是否接在電路上
+
+    // 分頁二狀態（燈泡串並聯，限定一顆 1.5V 電池，正負極可互換）
+    let bulbTopology = 'series'; // 'series' | 'parallel'
+    let singleBatPol = 'up';  // 'up' (上正下負) | 'down' (上負下正)
+    let bulbAIn = true;
+    let bulbBIn = true;
+
+    // 動畫粒子集合
+    let batParticles = [];
+    let bulbParticles = [];
+    let lastTime = performance.now();
+
+    function switchPage(page) {
+      currentPage = page;
+      document.getElementById('tabBtnBattery').className = 'tab-btn' + (page === 'battery' ? ' active' : '');
+      document.getElementById('tabBtnBulb').className = 'tab-btn' + (page === 'bulb' ? ' active' : '');
+
+      document.getElementById('batteryModeGrid').style.display = (page === 'battery') ? 'grid' : 'none';
+      document.getElementById('bulbModeGrid').style.display = (page === 'bulb') ? 'grid' : 'none';
+
+      document.getElementById('batteryPageSvg').style.display = (page === 'battery') ? 'block' : 'none';
+      document.getElementById('bulbPageSvg').style.display = (page === 'bulb') ? 'block' : 'none';
+
+      document.getElementById('batButtonsBar').style.display = (page === 'battery') ? 'flex' : 'none';
+      document.getElementById('bulbButtonsBar').style.display = (page === 'bulb') ? 'flex' : 'none';
+
+      if (page === 'battery') {
+        updateBatteryCircuit();
+      } else {
+        updateBulbCircuit();
+      }
+    }
+
+    function resetCurrentPage() {
+      if (currentPage === 'battery') {
+        batAIn = true;
+        batBIn = true;
+        if (batTopology === 'series') {
+          polA = 'up';
+          polB = 'down';
+        } else {
+          polA = 'up';
+          polB = 'up';
+        }
+        updateBatteryCircuit();
+      } else {
+        singleBatPol = 'up';
+        bulbAIn = true;
+        bulbBIn = true;
+        updateBulbCircuit();
+      }
+    }
+
+    function toggleSlowMo() {
+      slowMo = !slowMo;
+      const btn = document.getElementById('btnSlowMo');
+      if (slowMo) {
+        btn.classList.add('active');
+        btn.textContent = '🐇 恢復正常速度';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '🐢 慢動作觀察';
+      }
+    }
+
+    /* ==================== 分頁一：電池串並聯邏輯 ==================== */
+    function setBatteryTopology(newTopo) {
+      batTopology = newTopo;
+      batAIn = true;
+      batBIn = true;
+      if (batTopology === 'series') {
+        polA = 'up';
+        polB = 'down';
+      } else {
+        polA = 'up';
+        polB = 'up';
+      }
+      updateBatteryCircuit();
+    }
+
+    function flipBattery(which) {
+      if (which === 'A') {
+        polA = (polA === 'up') ? 'down' : 'up';
+      } else {
+        polB = (polB === 'up') ? 'down' : 'up';
+      }
+      updateBatteryCircuit();
+    }
+
+    function toggleBattery(which) {
+      if (which === 'A') {
+        batAIn = !batAIn;
+      } else {
+        batBIn = !batBIn;
+      }
+      updateBatteryCircuit();
+    }
+
+    function renderVerticalBattery(containerId, x, y, name, orientation) {
+      const g = document.getElementById(containerId);
+      const w = 88;
+      const h = 166;
+      const capW = 34;
+      const capH = 10;
+      const capX = x + (w - capW) / 2;
+
+      let svgHtml = '';
+      if (orientation === 'up') {
+        svgHtml += `
+          <rect x="${capX}" y="${y - capH}" width="${capW}" height="${capH + 4}" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="url(#bodyGrad)" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M ${x + 12} ${y} L ${x + w - 12} ${y} Q ${x + w} ${y} ${x + w} ${y + 12} L ${x + w} ${y + 66} L ${x} ${y + 66} L ${x} ${y + 12} Q ${x} ${y} ${x + 12} ${y} Z" fill="url(#copperGrad)" />
+          <text x="${x + w / 2}" y="${y + 42}" text-anchor="middle" font-size="26" font-weight="900" fill="#7c2d12">+</text>
+          <text x="${x + w / 2}" y="${y + h - 14}" text-anchor="middle" font-size="28" font-weight="900" fill="#f87171">−</text>
+        `;
+      } else {
+        svgHtml += `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="url(#bodyGrad)" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M ${x} ${y + h - 66} L ${x + w} ${y + h - 66} L ${x + w} ${y + h - 12} Q ${x + w} ${y + h} ${x + w - 12} ${y + h} L ${x + 12} ${y + h} Q ${x} ${y + h} ${x} ${y + h - 12} Z" fill="url(#copperGrad)" />
+          <rect x="${capX}" y="${y + h - 4}" width="${capW}" height="${capH + 4}" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <text x="${x + w / 2}" y="${y + 32}" text-anchor="middle" font-size="28" font-weight="900" fill="#f87171">−</text>
+          <text x="${x + w / 2}" y="${y + h - 22}" text-anchor="middle" font-size="26" font-weight="900" fill="#7c2d12">+</text>
+        `;
+      }
+
+      // 名牌置於深色外殼區中央（避開銅色正極端與 ± 符號）
+      const labelY = (orientation === 'up') ? y + 74 : y + 52;
+      svgHtml += `
+        <rect x="${x + 12}" y="${labelY}" width="${w - 24}" height="40" rx="8" fill="rgba(255,255,255,0.16)" />
+        <text x="${x + w / 2}" y="${labelY + 18}" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">${name}</text>
+        <text x="${x + w / 2}" y="${labelY + 34}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">1.5V</text>
+      `;
+      g.innerHTML = svgHtml;
+    }
+
+    function getTerminalY(pol, end) {
+      if (end === 'top') {
+        return pol === 'up' ? 150 : 160;
+      } else {
+        return pol === 'down' ? 336 : 326;
+      }
+    }
+
+    function updateBatteryCircuit() {
+      const topA = getTerminalY(polA, 'top');
+      const botA = getTerminalY(polA, 'bot');
+      const topB = getTerminalY(polB, 'top');
+      const botB = getTerminalY(polB, 'bot');
+
+      renderVerticalBattery('batteryABody', 106, 160, '電池 A', polA);
+      renderVerticalBattery('batteryBBody', 706, 160, '電池 B', polB);
+
+      document.getElementById('batteryAGroup').setAttribute('transform', batAIn ? '' : 'translate(-78, 14) rotate(-8, 150, 243)');
+      document.getElementById('batteryBGroup').setAttribute('transform', batBIn ? '' : 'translate(78, 14) rotate(8, 750, 243)');
+      const btnBatA = document.getElementById('btnToggleBatA');
+      const btnBatB = document.getElementById('btnToggleBatB');
+      btnBatA.className = 'btn-action' + (batAIn ? '' : ' removed');
+      btnBatB.className = 'btn-action' + (batBIn ? '' : ' removed');
+      btnBatA.textContent = batAIn ? '🔌 移開 電池 A' : '🔋 接回 電池 A';
+      btnBatB.textContent = batBIn ? '🔌 移開 電池 B' : '🔋 接回 電池 B';
+
+      const cardSeries = document.getElementById('cardBatSeries');
+      const cardParallel = document.getElementById('cardBatParallel');
+      const badgeParallel = document.getElementById('badgeBatParallel');
+      const statusBanner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      const bulbHalo = document.getElementById('bulbHalo');
+      const lightRays = document.getElementById('lightRays');
+      const bulbGlass = document.getElementById('bulbGlass');
+      const filamentCoil = document.getElementById('filamentCoil');
+      const heatA = document.getElementById('heatA');
+      const heatB = document.getElementById('heatB');
+      const centerBadgeBg = document.getElementById('batCenterBadgeBg');
+      const centerBadgeText = document.getElementById('batCenterBadgeText');
+      const topTagGroup = document.getElementById('batTopTagGroup');
+      const pathList = document.getElementById('pathList');
+
+      document.getElementById('ruleTitle').textContent = '💡 判斷短路的黃金法則';
+      document.getElementById('ruleBox').innerHTML = `
+        <strong>手指畫圈檢測法：</strong><br />
+        從某顆電池的正極（+）出發，沿著電線與金屬接點走一圈。如果<strong>完全沒有經過「內部鎢絲」</strong>，就直接通過純金屬回到電池負極（－），就是<strong>短路</strong>！
+      `;
+      document.getElementById('tipList').innerHTML = `
+        <li><strong>為什麼燈泡會被繞過？</strong> 因為整個「螺紋金屬殼」都是導電的，當兩端分別接上正負極時，電流會直接走金屬外殼抄捷徑，不肯走高電阻的鎢絲。</li>
+        <li><strong>並聯時的短路陷阱：</strong> 並聯必須「正接正、負接負」。一旦其中一顆電池裝反，兩顆電池就會頭尾相接形成 3V 無電阻閉迴路，瞬間發燙！</li>
+      `;
+
+      cardSeries.className = 'mode-card' + (batTopology === 'series' ? ' active-series' : '');
+      cardParallel.className = 'mode-card';
+      heatA.style.display = 'none';
+      heatB.style.display = 'none';
+
+      let wireSpecs = [];
+      batParticles = [];
+
+      if (batTopology === 'series') {
+        topTagGroup.style.display = 'block';
+        badgeParallel.className = 'badge badge-parallel';
+        badgeParallel.textContent = '🔋 並聯接法（可翻轉觸發短路）';
+
+        const topColor = (polA === 'up') ? '#dc2626' : '#1e293b';
+        const botLeftColor = (polA === 'up') ? '#1e293b' : '#dc2626';
+        const botRightColor = (polB === 'down') ? '#dc2626' : '#1e293b';
+
+        wireSpecs = [
+          { d: `M 150 ${topA} L 150 48 L 750 48 L 750 ${topB}`, color: topColor },
+          { d: `M 150 ${botA} L 150 382 L 444 382 L 444 221`, color: botLeftColor },
+          { d: `M 750 ${botB} L 750 382 L 518 382 L 518 182 L 482 182`, color: botRightColor }
+        ];
+
+        if (!batAIn || !batBIn) {
+          const goneName = (!batAIn && !batBIn) ? '電池 A 與電池 B 皆已移開' : (!batAIn ? '電池 A 已移開' : '電池 B 已移開');
+          statusBanner.className = 'status-banner state-cancel';
+          statusText.textContent = '⚠️ 串聯斷路（燈泡熄滅）：' + goneName + '，單一迴路中斷，燈泡不會亮！';
+
+          bulbHalo.style.display = 'none';
+          lightRays.style.display = 'none';
+          bulbGlass.setAttribute('fill', '#e2e8f0');
+          filamentCoil.setAttribute('stroke', '#94a3b8');
+
+          centerBadgeBg.setAttribute('stroke', '#d97706');
+          centerBadgeText.setAttribute('fill', '#b45309');
+          centerBadgeText.textContent = '⚠️ 迴路中斷';
+
+          topTagGroup.querySelector('text').textContent = '⚠️ 電池移開 → 斷路';
+
+          pathList.innerHTML = `
+            <li><strong>1. 唯一通路被切斷：</strong>${goneName}，串聯的單行道出現斷口，電流無法繞完一圈。</li>
+            <li><strong>2. 牽一髮動全身：</strong>就算另一顆電池仍接著導線，沒有閉合迴路，燈泡也不會亮。</li>
+            <li><strong>💡 試試看：</strong>點選「接回電池」恢復通路，或切換到「2. 電池並聯接法」比較差異！</li>
+          `;
+        } else if (polA !== polB) {
+          const isForward = (polA === 'up' && polB === 'down');
+          statusBanner.className = 'status-banner state-series';
+          statusText.textContent = isForward
+            ? '✅ 正常串聯通路（3V 高亮度）：A正接B負電壓相加，電流流過鎢絲發出強光！'
+            : '✅ 反向串聯通路（3V 高亮度）：B正接A負電壓相加，電流反向流過鎢絲發出強光！';
+
+          bulbHalo.style.display = 'block';
+          bulbHalo.setAttribute('fill', 'url(#bulbGlowStrong)');
+          lightRays.style.display = 'block';
+          bulbGlass.setAttribute('fill', '#fef08a');
+          filamentCoil.setAttribute('stroke', '#ffffff');
+
+          centerBadgeBg.setAttribute('stroke', '#16a34a');
+          centerBadgeText.setAttribute('fill', '#15803d');
+          centerBadgeText.textContent = '✅ 3V 正常通路';
+
+          topTagGroup.querySelector('text').textContent = isForward
+            ? 'A正極 ───▶ B負極（串聯）'
+            : 'B正極 ───▶ A負極（串聯）';
+
+          const forwardLoop = [
+            { x: 150, y: topA }, { x: 150, y: 48 }, { x: 750, y: 48 }, { x: 750, y: topB },
+            { x: 750, y: botB }, { x: 750, y: 382 }, { x: 518, y: 382 }, { x: 518, y: 182 },
+            { x: 482, y: 182 }, { x: 462, y: 182 }, { x: 462, y: 102 }, { x: 438, y: 102 },
+            { x: 438, y: 152 }, { x: 448, y: 168 }, { x: 448, y: 214 }, { x: 444, y: 221 },
+            { x: 444, y: 382 }, { x: 150, y: 382 }, { x: 150, y: botA }
+          ];
+          const loopPts = isForward ? forwardLoop : [...forwardLoop].reverse();
+          spawnBatParticlesOnPath(loopPts, 15, 195);
+
+          pathList.innerHTML = `
+            <li class="step-success"><strong>1. 雙電池串聯疊加：</strong>${isForward ? '電池 A 正極' : '電池 B 正極'}經上方導線連至另一顆電池負極，兩顆 1.5V 串聯成 <strong>3V</strong>。</li>
+            <li class="step-success"><strong>2. 強迫通過內部鎢絲：</strong>電流進入燈泡<strong>螺紋金屬殼</strong>後，必須爬上右側支架穿過高電阻<strong>內部鎢絲</strong>（發光發熱）。</li>
+            <li class="step-success"><strong>3. 完整閉合迴路：</strong>電流由<strong>底部金屬接點</strong>流出，回到起始電池的負極，形成安全且高效率的 3V 通路。</li>
+          `;
+        } else {
+          statusBanner.className = 'status-banner state-cancel';
+          statusText.textContent = '⚠️ 串聯極性相衝（1.5V − 1.5V = 0V）：兩顆電池正正相接（或負負相接），電壓互相抵消，燈泡不會亮！';
+
+          bulbHalo.style.display = 'none';
+          lightRays.style.display = 'none';
+          bulbGlass.setAttribute('fill', '#e2e8f0');
+          filamentCoil.setAttribute('stroke', '#94a3b8');
+
+          centerBadgeBg.setAttribute('stroke', '#d97706');
+          centerBadgeText.setAttribute('fill', '#b45309');
+          centerBadgeText.textContent = '⚠️ 0V 電壓抵消';
+
+          topTagGroup.querySelector('text').textContent = (polA === 'up')
+            ? 'A正極 ──▶◀── B正極（抵消）'
+            : 'A負極 ──▶◀── B負極（抵消）';
+
+          pathList.innerHTML = `
+            <li><strong>1. 同極相接電壓抵消：</strong>兩顆電池的${polA === 'up' ? '正極對正極' : '負極對負極'}頂在一起，推力大小相同、方向相反（1.5V − 1.5V = 0V）。不是電流先流出、到中間才互相撞掉，而是<strong>一開始就抵消</strong>，電流根本沒有出發。</li>
+            <li><strong>2. 無電流流動：</strong>因為淨電壓為零，電線與燈泡內部都沒有電流流動，燈泡不會亮，也不會發燙。</li>
+            <li><strong>💡 試試看：</strong>點擊任意一顆電池的「🔄 互換正負極」，即可恢復 3V 正常串聯發光！</li>
+          `;
+        }
+      } else {
+        topTagGroup.style.display = 'none';
+
+        const leftTopColor = (polA === 'up') ? '#dc2626' : '#1e293b';
+        const rightTopColor = (polB === 'up') ? '#dc2626' : '#1e293b';
+        const leftBotColor = (polA === 'up') ? '#1e293b' : '#dc2626';
+        const rightBotColor = (polB === 'up') ? '#1e293b' : '#dc2626';
+
+        wireSpecs = [
+          { d: `M 150 ${topA} L 150 95 L 418 182`, color: leftTopColor },
+          { d: `M 750 ${topB} L 750 95 L 482 182`, color: rightTopColor },
+          { d: `M 150 ${botA} L 150 382 L 444 382 L 444 221`, color: leftBotColor },
+          { d: `M 750 ${botB} L 750 382 L 456 382 L 456 221`, color: rightBotColor }
+        ];
+
+        if (!batAIn || !batBIn) {
+          const anyIn = batAIn || batBIn;
+          if (anyIn) {
+            const useA = batAIn;
+            const pol = useA ? polA : polB;
+            const name = useA ? '電池 A' : '電池 B';
+            const gone = useA ? '電池 B' : '電池 A';
+            cardParallel.className = 'mode-card active-parallel';
+            badgeParallel.className = 'badge badge-parallel';
+            badgeParallel.textContent = '✅ 單顆電池仍可發亮';
+
+            statusBanner.className = 'status-banner state-parallel';
+            statusText.textContent = `✅ 並聯獨立運作：${gone} 已移開，但 ${name} 仍獨立供電 1.5V，燈泡照常發亮（不會短路）！`;
+
+            bulbHalo.style.display = 'block';
+            bulbHalo.setAttribute('fill', 'url(#bulbGlowNormal)');
+            lightRays.style.display = 'block';
+            bulbGlass.setAttribute('fill', '#fef9c3');
+            filamentCoil.setAttribute('stroke', '#ffffff');
+
+            centerBadgeBg.setAttribute('stroke', '#2563eb');
+            centerBadgeText.setAttribute('fill', '#1d4ed8');
+            centerBadgeText.textContent = '✅ 單顆 1.5V 供電';
+
+            const leftBranch1 = [
+              { x: 150, y: topA }, { x: 150, y: 95 }, { x: 418, y: 182 },
+              { x: 482, y: 182, back: true },
+              { x: 462, y: 182 }, { x: 462, y: 102 }, { x: 438, y: 102 },
+              { x: 438, y: 152 }, { x: 448, y: 168 }, { x: 448, y: 214 },
+              { x: 444, y: 221 }, { x: 444, y: 382 }, { x: 150, y: 382 }, { x: 150, y: botA }
+            ];
+            const rightBranch1 = [
+              { x: 750, y: topB }, { x: 750, y: 95 }, { x: 482, y: 182 },
+              { x: 462, y: 182 }, { x: 462, y: 102 }, { x: 438, y: 102 },
+              { x: 438, y: 152 }, { x: 448, y: 168 }, { x: 448, y: 214 },
+              { x: 456, y: 221 }, { x: 456, y: 382 }, { x: 750, y: 382 }, { x: 750, y: botB }
+            ];
+            const branch = useA
+              ? (pol === 'up' ? leftBranch1 : reversePathWithBack(leftBranch1))
+              : (pol === 'up' ? rightBranch1 : [...rightBranch1].reverse());
+            spawnBatParticlesOnPath(branch, 12, 135);
+
+            pathList.innerHTML = `
+              <li class="step-primary"><strong>1. ${gone} 支路斷開：</strong>並聯的每顆電池各有獨立支路，移開 ${gone} 只會中斷它自己的那一條。</li>
+              <li class="step-primary"><strong>2. ${name} 毫不受影響：</strong>${name} 仍有完整閉合迴路，維持 <strong>1.5V</strong>，電流穿過內部鎢絲讓燈泡發亮。</li>
+              <li class="step-primary"><strong>3. 並聯的好處：</strong>少一顆電池燈泡也不會熄滅，只是電力撐得比較不久；而且另一顆裝反也不會短路。</li>
+            `;
+          } else {
+            cardParallel.className = 'mode-card';
+            badgeParallel.className = 'badge badge-parallel';
+            badgeParallel.textContent = '🔋 並聯接法（可翻轉觸發短路）';
+
+            statusBanner.className = 'status-banner state-cancel';
+            statusText.textContent = '⏸️ 兩顆電池皆已移開：沒有電源，沒有電流，燈泡不會亮。';
+
+            bulbHalo.style.display = 'none';
+            lightRays.style.display = 'none';
+            bulbGlass.setAttribute('fill', '#e2e8f0');
+            filamentCoil.setAttribute('stroke', '#94a3b8');
+
+            centerBadgeBg.setAttribute('stroke', '#d97706');
+            centerBadgeText.setAttribute('fill', '#b45309');
+            centerBadgeText.textContent = '⏸️ 沒有電源';
+
+            pathList.innerHTML = `
+              <li><strong>沒有電源：</strong>電池 A 與電池 B 都已脫離導線，點選「接回電池」即可重新供電。</li>
+            `;
+          }
+        } else if (polA === polB) {
+          const isNormalUp = (polA === 'up');
+          cardParallel.className = 'mode-card active-parallel';
+          badgeParallel.className = 'badge badge-parallel';
+          badgeParallel.textContent = '✅ 正常並聯通路（1.5V 續航）';
+
+          statusBanner.className = 'status-banner state-parallel';
+          statusText.textContent = isNormalUp
+            ? '✅ 1.5V 正常並聯通路（電力更持久）：雙電池正極並聯螺紋金屬殼、負極並聯底部接點！'
+            : '✅ 1.5V 反向並聯通路（電力更持久）：雙電池同向並聯，電流方向相反但同樣安全流過鎢絲！';
+
+          bulbHalo.style.display = 'block';
+          bulbHalo.setAttribute('fill', 'url(#bulbGlowNormal)');
+          lightRays.style.display = 'block';
+          bulbGlass.setAttribute('fill', '#fef9c3');
+          filamentCoil.setAttribute('stroke', '#ffffff');
+
+          centerBadgeBg.setAttribute('stroke', '#2563eb');
+          centerBadgeText.setAttribute('fill', '#1d4ed8');
+          centerBadgeText.textContent = '✅ 1.5V 並聯通路';
+
+          const leftBranch = [
+            { x: 150, y: topA }, { x: 150, y: 95 }, { x: 418, y: 182 },
+            { x: 482, y: 182, back: true },
+            { x: 462, y: 182 }, { x: 462, y: 102 }, { x: 438, y: 102 },
+            { x: 438, y: 152 }, { x: 448, y: 168 }, { x: 448, y: 214 },
+            { x: 444, y: 221 }, { x: 444, y: 382 }, { x: 150, y: 382 }, { x: 150, y: botA }
+          ];
+
+          const rightBranch = [
+            { x: 750, y: topB }, { x: 750, y: 95 }, { x: 482, y: 182 },
+            { x: 462, y: 182 }, { x: 462, y: 102 }, { x: 438, y: 102 },
+            { x: 438, y: 152 }, { x: 448, y: 168 }, { x: 448, y: 214 },
+            { x: 456, y: 221 }, { x: 456, y: 382 }, { x: 750, y: 382 }, { x: 750, y: botB }
+          ];
+
+          const pLeft = isNormalUp ? leftBranch : reversePathWithBack(leftBranch);
+          const pRight = isNormalUp ? rightBranch : [...rightBranch].reverse();
+
+          spawnBatParticlesOnPath(pLeft, 9, 135);
+          spawnBatParticlesOnPath(pRight, 9, 135);
+
+          pathList.innerHTML = `
+            <li class="step-primary"><strong>1. 左右並聯匯流：</strong>兩顆電池同向並聯，維持 <strong>1.5V</strong> 電壓；左側電流經螺紋殼背面（左側導線後方）匯入右側導線。</li>
+            <li class="step-primary"><strong>2. 雙線分開不重疊：</strong>左右兩側負極導線各自獨立連至<strong>底部金屬接點</strong>（左線 x=444、右線 x=456），互不重疊。</li>
+            <li class="step-primary"><strong>3. 試試觸發短路：</strong>點擊任意一顆電池的「🔄 互換正負極」，讓兩顆電池一正一負，立即觀察短路現象！</li>
+          `;
+        } else {
+          const aIsUp = (polA === 'up');
+          cardParallel.className = 'mode-card active-short';
+          badgeParallel.className = 'badge badge-short';
+          badgeParallel.textContent = '⚠️ 危險短路發生中！';
+
+          statusBanner.className = 'status-banner state-short';
+          statusText.textContent = '⚠️ 危險短路（電池急劇發燙）：正負極直接透過螺紋金屬殼與底部接點相連，完全繞過鎢絲！';
+
+          bulbHalo.style.display = 'none';
+          lightRays.style.display = 'none';
+          bulbGlass.setAttribute('fill', '#e2e8f0');
+          filamentCoil.setAttribute('stroke', '#94a3b8');
+
+          heatA.style.display = 'block';
+          heatB.style.display = 'block';
+
+          centerBadgeBg.setAttribute('stroke', '#dc2626');
+          centerBadgeText.setAttribute('fill', '#b91c1c');
+          centerBadgeText.textContent = '⚠️ 危險短路！';
+
+          const shortLoopAtoB = [
+            { x: 150, y: topA }, { x: 150, y: 95 }, { x: 418, y: 182 },
+            { x: 482, y: 182, back: true },
+            { x: 750, y: 95 }, { x: 750, y: topB }, { x: 750, y: botB },
+            { x: 750, y: 382 }, { x: 456, y: 382 }, { x: 456, y: 217 },
+            { x: 444, y: 217 },
+            { x: 444, y: 382 }, { x: 150, y: 382 }, { x: 150, y: botA }
+          ];
+
+          const shortPts = aIsUp ? shortLoopAtoB : reversePathWithBack(shortLoopAtoB);
+          spawnBatParticlesOnPath(shortPts, 16, 210, true);
+
+          pathList.innerHTML = `
+            <li class="step-danger"><strong>1. 螺紋金屬殼變成純導線：</strong>${aIsUp ? '電池 A 正極' : '電池 B 正極'}的電流進入螺紋金屬殼後，直接沿著導電外殼橫穿到另一側，<strong>完全不經過高電阻鎢絲</strong>！</li>
+            <li class="step-danger"><strong>2. 底部金屬接點直接導通：</strong>下方兩條導線同時接在同一個底部金屬接點上，形成一條沒有任何負載阻擋的純金屬通道。</li>
+            <li class="step-danger"><strong>3. 3V 無電阻暴衝發燙：</strong>兩顆電池頭尾相接串成 3V 封閉圓圈，巨大電流瞬間暴衝導致電池與導線急劇發燙（燈泡不亮）。</li>
+          `;
+        }
+      }
+
+      document.getElementById('batWireOutlines').innerHTML = wireSpecs.map(w => `<path d="${w.d}" />`).join('');
+      document.getElementById('batWireStrokes').innerHTML = wireSpecs.map(w => `<path d="${w.d}" stroke="${w.color}" />`).join('');
+    }
+
+    /* ==================== 分頁二：燈泡串並聯邏輯 ==================== */
+    function setBulbTopology(newTopo) {
+      bulbTopology = newTopo;
+      bulbAIn = true;
+      bulbBIn = true;
+      updateBulbCircuit();
+    }
+
+    function flipSingleBattery() {
+      singleBatPol = (singleBatPol === 'up') ? 'down' : 'up';
+      updateBulbCircuit();
+    }
+
+    function toggleBulbSocket(which) {
+      if (which === 'A') {
+        bulbAIn = !bulbAIn;
+      } else {
+        bulbBIn = !bulbBIn;
+      }
+      updateBulbCircuit();
+    }
+
+    // 繪製直立單顆 1.5V 電池（上正下負 或 上負下正，負極完全平底無凸出）
+    function renderBulbVerticalBattery(orientation) {
+      const g = document.getElementById('singleBatteryBody');
+      if (orientation === 'up') {
+        g.innerHTML = `
+          <rect x="21" y="0" width="34" height="14" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <rect x="0" y="10" width="76" height="130" rx="12" fill="url(#bodyGrad)" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M 0 22 Q 0 10 12 10 L 64 10 Q 76 10 76 22 L 76 56 L 0 56 Z" fill="url(#copperGrad)" />
+          <text x="38" y="43" text-anchor="middle" font-size="26" font-weight="900" fill="#7c2d12">+</text>
+          <text x="38" y="130" text-anchor="middle" font-size="28" font-weight="900" fill="#f87171">−</text>
+          <rect x="8" y="60" width="60" height="42" rx="8" fill="rgba(255,255,255,0.16)" />
+          <text x="38" y="77" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">電池</text>
+          <text x="38" y="93" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">1.5V</text>
+        `;
+      } else {
+        g.innerHTML = `
+          <rect x="21" y="136" width="34" height="14" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <rect x="0" y="10" width="76" height="130" rx="12" fill="url(#bodyGrad)" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M 0 94 L 76 94 L 76 128 Q 76 140 64 140 L 12 140 Q 0 140 0 128 Z" fill="url(#copperGrad)" />
+          <text x="38" y="127" text-anchor="middle" font-size="26" font-weight="900" fill="#7c2d12">+</text>
+          <text x="38" y="42" text-anchor="middle" font-size="28" font-weight="900" fill="#f87171">−</text>
+          <rect x="8" y="48" width="60" height="42" rx="8" fill="rgba(255,255,255,0.16)" />
+          <text x="38" y="65" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">電池</text>
+          <text x="38" y="81" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">1.5V</text>
+        `;
+      }
+    }
+
+    function setSingleBulbVisual(which, level) {
+      const halo = document.getElementById('haloBulb' + which);
+      const rays = document.getElementById('raysBulb' + which);
+      const glass = document.getElementById('glassBulb' + which);
+      const filament = document.getElementById('filamentBulb' + which);
+
+      if (level === 'off') {
+        halo.style.display = 'none';
+        rays.style.display = 'none';
+        glass.setAttribute('fill', '#e2e8f0');
+        filament.setAttribute('stroke', '#94a3b8');
+      } else if (level === 'dim') {
+        halo.style.display = 'block';
+        halo.setAttribute('fill', 'url(#bulbGlowDim)');
+        rays.style.display = 'block';
+        rays.setAttribute('stroke-opacity', '0.45');
+        glass.setAttribute('fill', '#fef3c7');
+        filament.setAttribute('stroke', '#ffffff');
+      } else {
+        halo.style.display = 'block';
+        halo.setAttribute('fill', 'url(#bulbGlowNormal)');
+        rays.style.display = 'block';
+        rays.setAttribute('stroke-opacity', '1');
+        glass.setAttribute('fill', '#fef08a');
+        filament.setAttribute('stroke', '#ffffff');
+      }
+    }
+
+    function sampleQuadBezier(p0, p1, p2, steps = 18) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const mt = 1 - t;
+        pts.push({
+          x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+          y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+        });
+      }
+      return pts;
+    }
+
+    // 繪製橫置單顆 1.5V 電池（可左負右正或左正右負，負極完全平底無凸出）
+    function renderHorizontalBattery(orientation) {
+      const g = document.getElementById('singleBatteryBody');
+      if (orientation === 'right') {
+        g.innerHTML = `
+          <rect x="172" y="21" width="14" height="34" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <rect x="0" y="0" width="176" height="76" rx="12" fill="url(#bodyGradH)" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M 108 0 L 164 0 Q 176 0 176 12 L 176 64 Q 176 76 164 76 L 108 76 Z" fill="url(#copperGradH)" />
+          <text x="26" y="47" text-anchor="middle" font-size="28" font-weight="900" fill="#f87171">−</text>
+          <text x="142" y="47" text-anchor="middle" font-size="26" font-weight="900" fill="#7c2d12">+</text>
+          <rect x="48" y="18" width="66" height="40" rx="8" fill="rgba(255,255,255,0.16)" />
+          <text x="81" y="36" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">電池</text>
+          <text x="81" y="52" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">1.5V</text>
+        `;
+      } else {
+        g.innerHTML = `
+          <rect x="-10" y="21" width="14" height="34" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <rect x="0" y="0" width="176" height="76" rx="12" fill="url(#bodyGradH)" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M 12 0 L 68 0 L 68 76 L 12 76 Q 0 76 0 64 L 0 12 Q 0 0 12 0 Z" fill="url(#copperGradH)" />
+          <text x="34" y="47" text-anchor="middle" font-size="26" font-weight="900" fill="#7c2d12">+</text>
+          <text x="150" y="47" text-anchor="middle" font-size="28" font-weight="900" fill="#f87171">−</text>
+          <rect x="62" y="18" width="66" height="40" rx="8" fill="rgba(255,255,255,0.16)" />
+          <text x="95" y="36" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">電池</text>
+          <text x="95" y="52" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e2e8f0">1.5V</text>
+        `;
+      }
+    }
+
+    function updateBulbCircuitSeriesOriginal() {
+      const pol = (singleBatPol === 'up') ? 'right' : 'left';
+      renderHorizontalBattery(pol);
+
+      const batLeftPt  = (pol === 'left')  ? { x: 352, y: 374 } : { x: 362, y: 374 };
+      const batRightPt = (pol === 'right') ? { x: 548, y: 374 } : { x: 538, y: 374 };
+
+      const leftIsPos = (pol === 'left');
+      const leftWireColor  = leftIsPos ? '#dc2626' : '#1e293b';
+      const rightWireColor = leftIsPos ? '#1e293b' : '#dc2626';
+
+      const bodyA = document.getElementById('bulbABody');
+      const bodyB = document.getElementById('bulbBBody');
+      bodyA.setAttribute('transform', bulbAIn ? 'translate(0, 0)' : 'translate(-12, -26) rotate(-6, 270, 120)');
+      bodyB.setAttribute('transform', bulbBIn ? 'translate(0, 0)' : 'translate(12, -26) rotate(6, 630, 120)');
+
+      const btnA = document.getElementById('btnToggleBulbA');
+      const btnB = document.getElementById('btnToggleBulbB');
+      btnA.className = 'btn-action' + (bulbAIn ? '' : ' removed');
+      btnB.className = 'btn-action' + (bulbBIn ? '' : ' removed');
+      btnA.textContent = bulbAIn ? '🔌 移開 / 斷開 燈泡 A' : '💡 接回 燈泡 A';
+      btnB.textContent = bulbBIn ? '🔌 移開 / 斷開 燈泡 B' : '💡 接回 燈泡 B';
+
+      const cardSeries = document.getElementById('cardBulbSeries');
+      const cardParallel = document.getElementById('cardBulbParallel');
+      cardSeries.className = 'mode-card' + (bulbTopology === 'series' ? ' active-series' : '');
+      cardParallel.className = 'mode-card' + (bulbTopology === 'parallel' ? ' active-parallel' : '');
+
+      const statusBanner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      const badgeBg = document.getElementById('bulbCenterBadgeBg');
+      const badgeText = document.getElementById('bulbCenterBadgeText');
+      const pathList = document.getElementById('pathList');
+
+      document.getElementById('ruleTitle').textContent = '💡 燈泡串並聯的核心差異';
+      document.getElementById('ruleBox').innerHTML = `
+        <strong>通路數量決定命運：</strong><br />
+        <strong>串聯</strong>只有「一條路」，兩顆燈泡平分 1.5V 電壓（微亮），任何一顆斷開整條路就中斷；<strong>並聯</strong>有「兩條獨立的路」，每顆都能拿到完整 1.5V（明亮），互換電池正負極也同樣發亮！
+      `;
+      document.getElementById('tipList').innerHTML = `
+        <li><strong>無燈座直連構造：</strong>電線直接接觸燈泡的「右側螺紋金屬殼」與「底部金屬接點」，電流必須經過上方高電阻鎢絲才能在兩接點之間流通。</li>
+        <li><strong>互換電池正負極觀察：</strong>互換正負極後，紅黑導線角色與電流方向會立即反轉，但因為鎢絲沒有方向性，燈泡依然正常發光！</li>
+      `;
+
+      let wireSpecs = [];
+      bulbParticles = [];
+
+      const botA   = { x: 270, y: 210 };
+      const screwA = { x: 301, y: 174 };
+      const botB   = { x: 630, y: 210 };
+      const screwB = { x: 661, y: 174 };
+
+      if (bulbTopology === 'series') {
+        const dRightToB = `M ${batRightPt.x} ${batRightPt.y} Q 715 340 661 174`;
+        const dBToA     = `M ${botB.x} ${botB.y} Q 475 245 301 174`;
+        const dAToLeft  = `M ${botA.x} ${botA.y} Q 205 340 ${batLeftPt.x} ${batLeftPt.y}`;
+
+        wireSpecs = [
+          { d: dRightToB, color: rightWireColor },
+          { d: dBToA,     color: '#d97706' },
+          { d: dAToLeft,  color: leftWireColor }
+        ];
+
+        const bothOn = bulbAIn && bulbBIn;
+
+        if (bothOn) {
+          setSingleBulbVisual('A', 'dim');
+          setSingleBulbVisual('B', 'dim');
+
+          statusBanner.className = 'status-banner state-series';
+          statusText.textContent = leftIsPos
+            ? '🕯️ 燈泡串聯通路（左正右負，每顆分得 0.75V 微亮）：電流由左側出發依序流過燈泡 A 與燈泡 B！'
+            : '🕯️ 燈泡串聯通路（左負右正，每顆分得 0.75V 微亮）：電流由右側出發依序流過燈泡 B 與燈泡 A！';
+
+          badgeBg.setAttribute('stroke', '#16a34a');
+          badgeText.setAttribute('fill', '#15803d');
+          badgeText.textContent = '🕯️ 串聯：電壓平分（微亮）';
+
+          const rightToLeftPts = [
+            ...sampleQuadBezier(batRightPt, { x: 715, y: 340 }, screwB, 18),
+            { x: 642, y: 174 }, { x: 642, y: 94 }, { x: 618, y: 94 },
+            { x: 618, y: 144 }, { x: 628, y: 160 }, { x: 628, y: 204 },
+            ...sampleQuadBezier(botB, { x: 475, y: 245 }, screwA, 22),
+            { x: 282, y: 174 }, { x: 282, y: 94 }, { x: 258, y: 94 },
+            { x: 258, y: 144 }, { x: 268, y: 160 }, { x: 268, y: 204 },
+            ...sampleQuadBezier(botA, { x: 205, y: 340 }, batLeftPt, 18)
+          ];
+
+          const loopPts = leftIsPos ? [...rightToLeftPts].reverse() : rightToLeftPts;
+          spawnBulbParticlesOnPath(loopPts, 16, 145);
+
+          pathList.innerHTML = `
+            <li class="step-success"><strong>1. 正極出發進第一顆燈泡：</strong>電流由電池正極（${leftIsPos ? '左側' : '右側'}）沿弧線進入<strong>${leftIsPos ? '燈泡 A 底部接點' : '燈泡 B 螺紋殼'}</strong>並穿過高電阻鎢絲。</li>
+            <li class="step-success"><strong>2. 單行道跨接第二顆燈泡：</strong>流出第一顆燈泡後，經中央弧線進入<strong>${leftIsPos ? '燈泡 B' : '燈泡 A'}</strong>並再次穿過鎢絲，最後回到電池負極。</li>
+            <li class="step-success"><strong>3. 電壓平分亮度減半：</strong>兩顆燈泡串成一條單一路徑，每顆僅分得 <strong>0.75V</strong> 電壓，因此兩顆都呈現微亮。</li>
+          `;
+        } else {
+          setSingleBulbVisual('A', 'off');
+          setSingleBulbVisual('B', 'off');
+
+          statusBanner.className = 'status-banner state-cancel';
+          statusText.textContent = '⚠️ 串聯斷路（兩顆皆熄滅）：單一迴路中只要移開任一顆燈泡，整條電路立刻中斷！';
+          badgeBg.setAttribute('stroke', '#d97706');
+          badgeText.setAttribute('fill', '#b45309');
+          badgeText.textContent = '⚠️ 串聯斷路：全滅';
+
+          pathList.innerHTML = `
+            <li><strong>1. 唯一通路被切斷：</strong>目前${!bulbAIn && !bulbBIn ? '燈泡 A 與燈泡 B 皆已移開' : (!bulbAIn ? '燈泡 A 已移開' : '燈泡 B 已移開')}，單行道出現斷口。</li>
+            <li><strong>2. 牽一髮動全身：</strong>即使另一顆燈泡仍接觸導線，因為無法形成完整閉合迴路，兩顆燈泡都無法發亮。</li>
+            <li><strong>💡 試試看：</strong>點選「接回燈泡」恢復通路，或切換到「2. 燈泡並聯接法」比較差異！</li>
+          `;
+        }
+      } else {
+        const dRightToB = `M ${batRightPt.x} ${batRightPt.y} Q 715 335 ${screwB.x} ${screwB.y}`;
+        const dRightToA = `M ${batRightPt.x} ${batRightPt.y} Q 495 245 ${screwA.x} ${screwA.y}`;
+        const dLeftToA  = `M ${batLeftPt.x} ${batLeftPt.y} Q 195 335 ${botA.x} ${botA.y}`;
+        const dLeftToB  = `M ${batLeftPt.x} ${batLeftPt.y} Q 505 305 ${botB.x} ${botB.y}`;
+
+        wireSpecs = [
+          { d: dRightToB, color: rightWireColor },
+          { d: dRightToA, color: rightWireColor },
+          { d: dLeftToA,  color: leftWireColor },
+          { d: dLeftToB,  color: leftWireColor }
+        ];
+
+        setSingleBulbVisual('A', bulbAIn ? 'normal' : 'off');
+        setSingleBulbVisual('B', bulbBIn ? 'normal' : 'off');
+
+        if (bulbAIn) {
+          const rightToLeftA = [
+            ...sampleQuadBezier(batRightPt, { x: 495, y: 245 }, screwA, 22),
+            { x: 282, y: 174 }, { x: 282, y: 94 }, { x: 258, y: 94 },
+            { x: 258, y: 144 }, { x: 268, y: 160 }, { x: 268, y: 204 },
+            ...sampleQuadBezier(botA, { x: 195, y: 335 }, batLeftPt, 18)
+          ];
+          const loopA = leftIsPos ? [...rightToLeftA].reverse() : rightToLeftA;
+          spawnBulbParticlesOnPath(loopA, 11, 185);
+        }
+
+        if (bulbBIn) {
+          const rightToLeftB = [
+            ...sampleQuadBezier(batRightPt, { x: 715, y: 335 }, screwB, 18),
+            { x: 642, y: 174 }, { x: 642, y: 94 }, { x: 618, y: 94 },
+            { x: 618, y: 144 }, { x: 628, y: 160 }, { x: 628, y: 204 },
+            ...sampleQuadBezier(botB, { x: 505, y: 305 }, batLeftPt, 20)
+          ];
+          const loopB = leftIsPos ? [...rightToLeftB].reverse() : rightToLeftB;
+          spawnBulbParticlesOnPath(loopB, 11, 185);
+        }
+
+        if (bulbAIn && bulbBIn) {
+          statusBanner.className = 'status-banner state-parallel';
+          statusText.textContent = `☀️ 燈泡並聯通路（${leftIsPos ? '左正右負' : '左負右正'}，兩顆皆享完整 1.5V 明亮）：雙獨立支路互不干擾！`;
+          badgeBg.setAttribute('stroke', '#2563eb');
+          badgeText.setAttribute('fill', '#1d4ed8');
+          badgeText.textContent = '☀️ 並聯：各自 1.5V（明亮）';
+
+          pathList.innerHTML = `
+            <li class="step-primary"><strong>1. 支路 A 獨立迴路：</strong>燈泡 A 兩端直接跨接在 <strong>1.5V</strong> 電池正負極弧線上，享完整電壓發出強光。</li>
+            <li class="step-primary"><strong>2. 支路 B 獨立迴路：</strong>燈泡 B 亦擁有獨立弧線直通電池正負極，同樣獲得完整 <strong>1.5V</strong> 電壓發出強光。</li>
+            <li class="step-primary"><strong>3. 極性互換不影響發亮：</strong>點擊「🔄 互換電池正負極」可觀察電流方向反轉，兩顆燈泡依然保持最大亮度！</li>
+          `;
+        } else if (bulbAIn || bulbBIn) {
+          const activeName = bulbAIn ? '燈泡 A' : '燈泡 B';
+          const removedName = bulbAIn ? '燈泡 B' : '燈泡 A';
+          statusBanner.className = 'status-banner state-parallel';
+          statusText.textContent = `✅ 並聯獨立運作中：${removedName} 已移開，但 ${activeName} 依然維持完整 1.5V 正常發亮！`;
+          badgeBg.setAttribute('stroke', '#2563eb');
+          badgeText.setAttribute('fill', '#1d4ed8');
+          badgeText.textContent = `✅ ${activeName} 獨立發亮`;
+
+          pathList.innerHTML = `
+            <li class="step-primary"><strong>1. ${removedName} 支路斷開：</strong>${removedName} 脫離導線後僅中斷該支路，該支路停止電流流動。</li>
+            <li class="step-primary"><strong>2. ${activeName} 毫不受影響：</strong>${activeName} 仍保有直通電池正負極的完整閉合弧線，維持 1.5V 正常發光！</li>
+          `;
+        } else {
+          statusBanner.className = 'status-banner state-cancel';
+          statusText.textContent = '⏸️ 兩顆燈泡皆已移開：兩條支路均已斷開，無電流流動。';
+          badgeBg.setAttribute('stroke', '#d97706');
+          badgeText.setAttribute('fill', '#b45309');
+          badgeText.textContent = '⏸️ 雙支路皆已斷開';
+
+          pathList.innerHTML = `
+            <li><strong>雙支路均斷路：</strong>燈泡 A 與燈泡 B 都已脫離接點，點擊任意燈泡即可重新接通該支路。</li>
+          `;
+        }
+      }
+
+      document.getElementById('bulbWireOutlines').innerHTML = wireSpecs.map(w => `<path d="${w.d}" />`).join('');
+      document.getElementById('bulbWireStrokes').innerHTML = wireSpecs.map(w => `<path d="${w.d}" stroke="${w.color}" />`).join('');
+    }
+
+    // 依 SVG path 字串取樣出粒子路徑點
+    function samplePathD(d, step = 12) {
+      const svg = document.getElementById('circuitSvg');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+      const L = p.getTotalLength();
+      const n = Math.max(2, Math.ceil(L / step));
+      const pts = [];
+      for (let i = 0; i <= n; i++) {
+        const q = p.getPointAtLength(L * i / n);
+        pts.push({ x: q.x, y: q.y });
+      }
+      svg.removeChild(p);
+      return pts;
+    }
+
+    function updateBulbCircuit() {
+      const grp = document.getElementById('singleBatteryGroup');
+      const halo = grp.querySelector('rect');
+      const badge = document.getElementById('bulbCenterBadgeGroup');
+      if (bulbTopology === 'series') {
+        // 串聯維持原本設計：橫置電池、原狀態牌位置
+        grp.setAttribute('transform', 'translate(362, 336)');
+        halo.setAttribute('x', '-10'); halo.setAttribute('y', '-10');
+        halo.setAttribute('width', '196'); halo.setAttribute('height', '96');
+        badge.setAttribute('transform', 'translate(335, 254)');
+        updateBulbCircuitSeriesOriginal();
+        return;
+      }
+      // 並聯：直立電池、狀態牌上移
+      grp.setAttribute('transform', 'translate(412, 246)');
+      halo.setAttribute('x', '-10'); halo.setAttribute('y', '-10');
+      halo.setAttribute('width', '96'); halo.setAttribute('height', '170');
+      badge.setAttribute('transform', 'translate(335, 116)');
+      renderBulbVerticalBattery(singleBatPol);
+
+      const posTop = (singleBatPol === 'up');
+      // 電池接點：有凸頭的一端接點較外側
+      const tY = posTop ? 246 : 256;   // 上端接點 y
+      const bY = posTop ? 386 : 396;   // 下端接點 y
+      const topColor = posTop ? '#dc2626' : '#1e293b';
+      const botColor = posTop ? '#1e293b' : '#dc2626';
+
+      const bodyA = document.getElementById('bulbABody');
+      const bodyB = document.getElementById('bulbBBody');
+      bodyA.setAttribute('transform', bulbAIn ? 'translate(0, 0)' : 'translate(-12, -26) rotate(-6, 270, 120)');
+      bodyB.setAttribute('transform', bulbBIn ? 'translate(0, 0)' : 'translate(12, -26) rotate(6, 630, 120)');
+
+      const btnA = document.getElementById('btnToggleBulbA');
+      const btnB = document.getElementById('btnToggleBulbB');
+      btnA.className = 'btn-action' + (bulbAIn ? '' : ' removed');
+      btnB.className = 'btn-action' + (bulbBIn ? '' : ' removed');
+      btnA.textContent = bulbAIn ? '🔌 移開 / 斷開 燈泡 A' : '💡 接回 燈泡 A';
+      btnB.textContent = bulbBIn ? '🔌 移開 / 斷開 燈泡 B' : '💡 接回 燈泡 B';
+
+      const cardSeries = document.getElementById('cardBulbSeries');
+      const cardParallel = document.getElementById('cardBulbParallel');
+      cardSeries.className = 'mode-card' + (bulbTopology === 'series' ? ' active-series' : '');
+      cardParallel.className = 'mode-card' + (bulbTopology === 'parallel' ? ' active-parallel' : '');
+
+      const statusBanner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      const badgeBg = document.getElementById('bulbCenterBadgeBg');
+      const badgeText = document.getElementById('bulbCenterBadgeText');
+      const pathList = document.getElementById('pathList');
+
+      document.getElementById('ruleTitle').textContent = '💡 燈泡串並聯的核心差異';
+      document.getElementById('ruleBox').innerHTML = `
+        <strong>通路數量決定命運：</strong><br />
+        <strong>串聯</strong>只有「一條路」，兩顆燈泡平分 1.5V 電壓（微亮），任何一顆斷開整條路就中斷；<strong>並聯</strong>有「兩條獨立的路」，每顆都能拿到完整 1.5V（明亮），互換電池正負極也同樣發亮！
+      `;
+      document.getElementById('tipList').innerHTML = `
+        <li><strong>無燈座直連構造：</strong>電線直接接觸燈泡的「右側螺紋金屬殼」與「底部金屬接點」，電流必須經過上方高電阻鎢絲才能在兩接點之間流通。</li>
+        <li><strong>互換電池正負極觀察：</strong>互換正負極後，紅黑導線角色與電流方向會立即反轉，但因為鎢絲沒有方向性，燈泡依然正常發光！</li>
+      `;
+
+      // 燈泡內部電流路徑（螺紋殼 → 底部接點）
+      const intA = [{x:301,y:174},{x:282,y:174},{x:282,y:94},{x:258,y:94},{x:258,y:144},{x:268,y:160},{x:268,y:204},{x:270,y:210}];
+      const intB = [{x:661,y:174},{x:642,y:174},{x:642,y:94},{x:618,y:94},{x:618,y:144},{x:628,y:160},{x:628,y:204},{x:630,y:210}];
+
+      // 導線（皆為不交叉設計；電池直立於中央，上端接點在 x=450）
+      const dTopA     = `M 450 ${tY} L 450 190 Q 450 174 434 174 L 301 174`;                                         // 電池上端 → 燈泡A螺紋殼
+      const dTopBbot  = `M 450 ${tY} L 450 244 Q 450 228 466 228 L 614 228 Q 630 228 630 212 L 630 210`;            // 電池上端 → 燈泡B底部接點
+      const dBotA     = `M 450 ${bY} L 450 400 Q 450 416 434 416 L 286 416 Q 270 416 270 400 L 270 210`;             // 電池下端 → 燈泡A底部接點
+      const dBotBscr  = `M 450 ${bY} L 450 400 Q 450 416 466 416 L 684 416 Q 700 416 700 400 L 700 190 Q 700 174 684 174 L 661 174`; // 電池下端 → 燈泡B螺紋殼
+      const dSerMid   = `M 270 210 L 270 410 Q 270 426 286 426 L 684 426 Q 700 426 700 410 L 700 190 Q 700 174 684 174 L 661 174`;    // 串聯：A底部 → B螺紋殼
+      const dSerEnd   = `M 630 210 L 630 396 Q 630 408 618 408 L 462 408 Q 450 408 450 396 L 450 ${bY}`;             // 串聯：B底部 → 電池下端
+
+      let wireSpecs = [];
+      bulbParticles = [];
+
+      const orient = pts => posTop ? pts : [...pts].reverse(); // 電流由正極流向負極
+
+      if (bulbTopology === 'series') {
+        wireSpecs = [
+          { d: dTopA,   color: topColor },
+          { d: dSerMid, color: '#d97706' },
+          { d: dSerEnd, color: botColor }
+        ];
+
+        const bothOn = bulbAIn && bulbBIn;
+
+        if (bothOn) {
+          setSingleBulbVisual('A', 'dim');
+          setSingleBulbVisual('B', 'dim');
+
+          statusBanner.className = 'status-banner state-series';
+          statusText.textContent = posTop
+            ? '🕯️ 燈泡串聯通路（上正下負，每顆分得 0.75V 微亮）：電流由電池上端出發依序流過燈泡 A 與燈泡 B！'
+            : '🕯️ 燈泡串聯通路（上負下正，每顆分得 0.75V 微亮）：電流由電池下端出發依序流過燈泡 B 與燈泡 A！';
+
+          badgeBg.setAttribute('stroke', '#16a34a');
+          badgeText.setAttribute('fill', '#15803d');
+          badgeText.textContent = '🕯️ 串聯：電壓平分（微亮）';
+
+          const loopPts = orient([
+            ...samplePathD(dTopA), ...intA,
+            ...samplePathD(dSerMid), ...intB,
+            ...samplePathD(dSerEnd)
+          ]);
+          spawnBulbParticlesOnPath(loopPts, 16, 145);
+
+          pathList.innerHTML = `
+            <li class="step-success"><strong>1. 正極出發進第一顆燈泡：</strong>電流由電池正極（${posTop ? '上端' : '下端'}）沿導線進入<strong>${posTop ? '燈泡 A 的螺紋殼' : '燈泡 B 的底部接點'}</strong>並穿過高電阻鎢絲。</li>
+            <li class="step-success"><strong>2. 單行道跨接第二顆燈泡：</strong>流出第一顆燈泡後，經中間導線進入<strong>${posTop ? '燈泡 B' : '燈泡 A'}</strong>並再次穿過鎢絲，最後回到電池負極。</li>
+            <li class="step-success"><strong>3. 電壓平分亮度減半：</strong>兩顆燈泡串成一條單一路徑，每顆僅分得 <strong>0.75V</strong> 電壓，因此兩顆都呈現微亮。</li>
+          `;
+        } else {
+          setSingleBulbVisual('A', 'off');
+          setSingleBulbVisual('B', 'off');
+
+          statusBanner.className = 'status-banner state-cancel';
+          statusText.textContent = '⚠️ 串聯斷路（兩顆皆熄滅）：單一迴路中只要移開任一顆燈泡，整條電路立刻中斷！';
+          badgeBg.setAttribute('stroke', '#d97706');
+          badgeText.setAttribute('fill', '#b45309');
+          badgeText.textContent = '⚠️ 串聯斷路：全滅';
+
+          pathList.innerHTML = `
+            <li><strong>1. 唯一通路被切斷：</strong>目前${!bulbAIn && !bulbBIn ? '燈泡 A 與燈泡 B 皆已移開' : (!bulbAIn ? '燈泡 A 已移開' : '燈泡 B 已移開')}，單行道出現斷口。</li>
+            <li><strong>2. 牽一髮動全身：</strong>即使另一顆燈泡仍接觸導線，因為無法形成完整閉合迴路，兩顆燈泡都無法發亮。</li>
+            <li><strong>💡 試試看：</strong>點選「接回燈泡」恢復通路，或切換到「2. 燈泡並聯接法」比較差異！</li>
+          `;
+        }
+      } else {
+        wireSpecs = [
+          { d: dTopA,    color: topColor },
+          { d: dTopBbot, color: topColor },
+          { d: dBotA,    color: botColor },
+          { d: dBotBscr, color: botColor }
+        ];
+
+        setSingleBulbVisual('A', bulbAIn ? 'normal' : 'off');
+        setSingleBulbVisual('B', bulbBIn ? 'normal' : 'off');
+
+        if (bulbAIn) {
+          const loopA = orient([
+            ...samplePathD(dTopA), ...intA,
+            ...samplePathD(dBotA).reverse()
+          ]);
+          spawnBulbParticlesOnPath(loopA, 11, 185);
+        }
+
+        if (bulbBIn) {
+          const loopB = orient([
+            ...samplePathD(dTopBbot), ...intB,
+            ...samplePathD(dBotBscr).reverse()
+          ]);
+          spawnBulbParticlesOnPath(loopB, 11, 185);
+        }
+
+        if (bulbAIn && bulbBIn) {
+          statusBanner.className = 'status-banner state-parallel';
+          statusText.textContent = `☀️ 燈泡並聯通路（${posTop ? '上正下負' : '上負下正'}，兩顆皆享完整 1.5V 明亮）：雙獨立支路互不干擾！`;
+          badgeBg.setAttribute('stroke', '#2563eb');
+          badgeText.setAttribute('fill', '#1d4ed8');
+          badgeText.textContent = '☀️ 並聯：各自 1.5V（明亮）';
+
+          pathList.innerHTML = `
+            <li class="step-primary"><strong>1. 支路 A 獨立迴路：</strong>燈泡 A 兩端直接跨接在 <strong>1.5V</strong> 電池正負極上，享完整電壓發出強光。</li>
+            <li class="step-primary"><strong>2. 支路 B 獨立迴路：</strong>燈泡 B 亦擁有獨立導線直通電池正負極，同樣獲得完整 <strong>1.5V</strong> 電壓發出強光。</li>
+            <li class="step-primary"><strong>3. 極性互換不影響發亮：</strong>點擊「🔄 互換電池正負極」可觀察電流方向反轉，兩顆燈泡依然保持最大亮度！</li>
+          `;
+        } else if (bulbAIn || bulbBIn) {
+          const activeName = bulbAIn ? '燈泡 A' : '燈泡 B';
+          const removedName = bulbAIn ? '燈泡 B' : '燈泡 A';
+          statusBanner.className = 'status-banner state-parallel';
+          statusText.textContent = `✅ 並聯獨立運作中：${removedName} 已移開，但 ${activeName} 依然維持完整 1.5V 正常發亮！`;
+          badgeBg.setAttribute('stroke', '#2563eb');
+          badgeText.setAttribute('fill', '#1d4ed8');
+          badgeText.textContent = `✅ ${activeName} 獨立發亮`;
+
+          pathList.innerHTML = `
+            <li class="step-primary"><strong>1. ${removedName} 支路斷開：</strong>${removedName} 脫離導線後僅中斷該支路，該支路停止電流流動。</li>
+            <li class="step-primary"><strong>2. ${activeName} 毫不受影響：</strong>${activeName} 仍保有直通電池正負極的完整閉合導線，維持 1.5V 正常發光！</li>
+          `;
+        } else {
+          statusBanner.className = 'status-banner state-cancel';
+          statusText.textContent = '⏸️ 兩顆燈泡皆已移開：兩條支路均已斷開，無電流流動。';
+          badgeBg.setAttribute('stroke', '#d97706');
+          badgeText.setAttribute('fill', '#b45309');
+          badgeText.textContent = '⏸️ 雙支路皆已斷開';
+
+          pathList.innerHTML = `
+            <li><strong>雙支路均斷路：</strong>燈泡 A 與燈泡 B 都已脫離接點，點擊任意燈泡即可重新接通該支路。</li>
+          `;
+        }
+      }
+
+      document.getElementById('bulbWireOutlines').innerHTML = wireSpecs.map(w => `<path d="${w.d}" />`).join('');
+      document.getElementById('bulbWireStrokes').innerHTML = wireSpecs.map(w => `<path d="${w.d}" stroke="${w.color}" />`).join('');
+    }
+
+    /* ==================== 粒子引擎 ==================== */
+    function reversePathWithBack(pts) {
+      const rev = [];
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const isBackSeg = (i < pts.length - 1 && pts[i + 1].back === true);
+        rev.push({ x: pts[i].x, y: pts[i].y, back: isBackSeg });
+      }
+      return rev;
+    }
+
+    function buildParticleList(targetList, points, count, speed, isDanger = false) {
+      const segments = [];
+      let totalLen = 0;
+
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 0.1) {
+          segments.push({
+            x1: p1.x,
+            y1: p1.y,
+            x2: p2.x,
+            y2: p2.y,
+            len: len,
+            startDist: totalLen,
+            back: Boolean(p2.back)
+          });
+          totalLen += len;
+        }
+      }
+
+      for (let i = 0; i < count; i++) {
+        targetList.push({
+          dist: (totalLen / count) * i,
+          totalLen: totalLen,
+          segments: segments,
+          speed: speed,
+          isDanger: isDanger
+        });
+      }
+    }
+
+    function spawnBatParticlesOnPath(points, count, speed, isDanger = false) {
+      buildParticleList(batParticles, points, count, speed, isDanger);
+    }
+
+    function spawnBulbParticlesOnPath(points, count, speed) {
+      buildParticleList(bulbParticles, points, count, speed, false);
+    }
+
+    function renderParticleList(list, dt, speedFactor, frontEl, backEl) {
+      let frontHtml = '';
+      let backHtml = '';
+
+      for (const p of list) {
+        p.dist = (p.dist + p.speed * speedFactor * dt) % p.totalLen;
+
+        let seg = p.segments[p.segments.length - 1];
+        for (let i = 0; i < p.segments.length; i++) {
+          const s = p.segments[i];
+          if (p.dist >= s.startDist && p.dist <= s.startDist + s.len) {
+            seg = s;
+            break;
+          }
+        }
+
+        const ratio = (p.dist - seg.startDist) / seg.len;
+        const cx = seg.x1 + (seg.x2 - seg.x1) * ratio;
+        const cy = seg.y1 + (seg.y2 - seg.y1) * ratio;
+
+        const fill = p.isDanger ? '#fef08a' : '#facc15';
+        const stroke = p.isDanger ? '#dc2626' : '#1d4ed8';
+        const r = p.isDanger ? 5.6 : 5.2;
+
+        const circleTag = `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+        if (seg.back && backEl) {
+          backHtml += circleTag;
+        } else {
+          frontHtml += circleTag;
+        }
+      }
+
+      frontEl.innerHTML = frontHtml;
+      if (backEl) backEl.innerHTML = backHtml;
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const speedFactor = slowMo ? 0.3 : 1.0;
+
+      if (currentPage === 'battery') {
+        renderParticleList(
+          batParticles,
+          dt,
+          speedFactor,
+          document.getElementById('batFrontParticlesLayer'),
+          document.getElementById('batBackParticlesLayer')
+        );
+      } else {
+        renderParticleList(
+          bulbParticles,
+          dt,
+          speedFactor,
+          document.getElementById('bulbParticlesLayer'),
+          null
+        );
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // 初始化
+    updateBatteryCircuit();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
