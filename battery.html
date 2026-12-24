@@ -157,9 +157,9 @@
                 <button onclick="loadPreset(4)" class="preset-card text-left p-3.5 rounded-xl border border-slate-700/70 bg-slate-800/80 hover:bg-slate-800 hover:border-amber-500/50 transition-all flex flex-col space-y-1 group cursor-pointer active:scale-[0.98]">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-amber-300 text-sm">4. 燈泡串聯</span>
-                        <span class="text-xs px-2 py-0.5 rounded bg-amber-900/40 text-amber-400">🌟 偏暗</span>
+                        <span class="text-xs px-2 py-0.5 rounded bg-amber-900/40 text-amber-400">🌟 微亮</span>
                     </div>
-                    <p class="text-xs text-slate-400">1 顆電池 + 2 顆燈泡串接。</p>
+                    <p class="text-xs text-slate-400">兩顆燈泡接成一條路，都只有微亮。</p>
                 </button>
 
                 <button onclick="loadPreset(5)" class="preset-card text-left p-3.5 rounded-xl border border-slate-700/70 bg-slate-800/80 hover:bg-slate-800 hover:border-amber-500/50 transition-all flex flex-col space-y-1 group cursor-pointer active:scale-[0.98]">
@@ -395,22 +395,22 @@
                                     <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
                                     <span>4. 燈泡串聯 (1電池 + 2燈泡)</span>
                                 </td>
-                                <td class="p-4 font-semibold text-amber-400">🌟 (變暗)</td>
+                                <td class="p-4 font-semibold text-amber-400">🌟 (微亮)</td>
                                 <td class="p-4">
                                     <div class="flex items-center space-x-2">
                                         <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-700">
-                                            <div class="bg-amber-600 h-full rounded-full" style="width: 25%;"></div>
+                                            <div class="bg-amber-600 h-full rounded-full" style="width: 10%;"></div>
                                         </div>
-                                        <span class="text-xs text-amber-400 font-mono font-bold">50%</span>
+                                        <span class="text-xs text-amber-400 font-mono font-bold">約10%</span>
                                     </div>
                                 </td>
-                                <td class="p-4 text-slate-200 leading-relaxed">兩顆燈泡平分電壓、電流剩一半，所以<strong>燈泡變暗</strong>，但<strong>電池用得更久</strong></td>
+                                <td class="p-4 text-slate-200 leading-relaxed">兩顆燈泡接成一條路，<strong>共分一顆電池的電壓</strong>，每顆只得到約一半。燈絲不夠熱，所以<strong>每顆亮度只剩單獨接一顆時的約 1/10</strong>（不是一半）。流過兩顆的電流相同，約為單顆時的 65%，因此<strong>電池用得較久</strong>。</td>
                                 <td class="p-4">
                                     <div class="flex items-center space-x-2">
                                         <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-700">
-                                            <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style="width: 25%;"></div>
+                                            <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style="width: 33%;"></div>
                                         </div>
-                                        <span class="text-xs text-emerald-300 font-mono font-bold">50%</span>
+                                        <span class="text-xs text-emerald-300 font-mono font-bold">約65%</span>
                                     </div>
                                 </td>
                             </tr>
@@ -597,7 +597,7 @@
                     { id: 'w4', start: { x: 340, y: 290, snapComp: 'b1', snapTerm: 'neg' }, end: { x: 400, y: 176, snapComp: 'l1', snapTerm: 'tip' }, cp: { x: 330, y: 235, isCustom: true } }
                 ];
             } else if (id === 4) { // 4. 燈泡串聯
-                if (hintText) hintText.innerText = "2 顆燈泡串聯平分電壓，電流減半，燈泡亮度變暗 (🌟)。";
+                if (hintText) hintText.innerText = "2 顆燈泡串聯，各分到約一半電壓，燈絲不夠熱，所以兩顆都只有微亮（約單顆亮度的 1/10）。拿掉任一顆，整條電路就斷了。";
                 presetComponents = [
                     { id: 'b1', type: 'battery', x: 400, y: 350, rotation: 0 },
                     { id: 'l1', type: 'bulb', x: 300, y: 130, rotation: 0 },
@@ -870,9 +870,17 @@
             </g>`;
         }
 
+        function bulbLook(level, powered) {
+            const light = powered ? Math.pow(level, 3.4) : 0;
+            const lit = light >= 0.2;
+            const dim = !lit && light >= 0.01; // 只有燈絲發紅
+            const text = lit ? (level >= 1.6 ? '特別亮' : `亮度 ${Math.round(light * 20) * 5}%`) : dim ? '微亮' : '不亮';
+            return { light, lit, dim, text, color: lit ? '#fcd34d' : dim ? '#fb923c' : '#64748b' };
+        }
+
         function drawBulb(c, sfx, level, powered) {
-            const lit = powered && level >= 0.05;
-            const cls = powered ? glowClass(level) : 'glow-0';
+            const look = bulbLook(level, powered), lit = look.lit;
+            const cls = !powered ? 'glow-0' : look.dim ? '' : glowClass(level);
             let fill = 'rgba(186,230,253,0.22)';
             if (lit) fill = level >= 1.6 ? '#fef08a' : (level >= 0.85 ? 'rgba(250,204,21,0.85)' : 'rgba(250,204,21,0.4)');
             const halo = lit ? `<circle cx="0" cy="-18" r="${34 + Math.min(level, 2) * 32}" fill="url(#halo-${sfx})" opacity="${Math.min(0.95, 0.25 + level * 0.35)}"/>` : '';
@@ -883,7 +891,7 @@
                 <g class="${cls}">
                     <path d="M -14 16 L -14 8 A 30 30 0 1 1 14 8 L 14 16 Z" fill="${fill}" stroke="${lit ? '#fde68a' : '#7dd3fc'}" stroke-width="2.5" stroke-linejoin="round"/>
                     <path d="M -22 -26 Q -20 -40 -8 -46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
-                    <path d="M -5 16 L -6 -6 Q -3 -20 0 -6 Q 3 -20 6 -6 L 5 16" fill="none" stroke="${lit ? '#fffbeb' : '#94a3b8'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M -5 16 L -6 -6 Q -3 -20 0 -6 Q 3 -20 6 -6 L 5 16" fill="none" stroke="${lit ? '#fffbeb' : look.dim ? '#ea580c' : '#94a3b8'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </g>
                 <rect x="-18" y="16" width="36" height="38" rx="3" fill="url(#shell-${sfx})" stroke="#475569" stroke-width="2"/>
                 ${threads}
@@ -895,23 +903,23 @@
             </g>`;
             let label = '';
             if (powered) {
-                const txt = level < 0.05 ? '不亮' : `亮度 ${Math.round(level * 20) * 5}%`;
-                label = `<text x="${c.x + 56}" y="${c.y - 12}" text-anchor="start" font-size="18" font-weight="700" fill="${lit ? '#fcd34d' : '#64748b'}">${txt}</text>`;
+                const txt = look.text;
+                label = `<text x="${c.x + 56}" y="${c.y - 12}" text-anchor="start" font-size="18" font-weight="700" fill="${look.color}">${txt}</text>`;
             }
             return body + label;
         }
 
         // 燈泡 + 黃銅燈座
         function drawLamp(c, sfx, level, powered) {
-            const lit = powered && level >= 0.05;
+            const look = bulbLook(level, powered), lit = look.lit;
             const fill = !lit ? 'rgba(226,240,250,0.16)' : level >= 1.6 ? '#fef08a' : level >= 0.85 ? 'rgba(250,204,21,0.8)' : 'rgba(250,204,21,0.4)';
             const halo = lit ? `<circle cx="0" cy="-30" r="${34 + Math.min(level, 2) * 32}" fill="url(#halo-${sfx})" opacity="${Math.min(0.95, 0.25 + level * 0.35)}"/>` : '';
             const ridges = [17, 25, 33, 41].map(y => `<path d="M -28 ${y} Q 0 ${y + 9} 28 ${y}" fill="none" stroke="#854d0e" stroke-width="2.5"/><path d="M -27 ${y + 3} Q 0 ${y + 12} 27 ${y + 3}" fill="none" stroke="#fef3c7" stroke-width="1.2" opacity="0.7"/>`).join('');
             const lug = k => `<circle cx="${44 * k}" cy="50" r="7" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>`;
             let label = '';
             if (powered) {
-                const txt = level < 0.05 ? '不亮' : `亮度 ${Math.round(level * 20) * 5}%`;
-                label = `<text x="${c.x + 62}" y="${c.y - 12}" font-size="18" font-weight="700" fill="${lit ? '#fcd34d' : '#64748b'}">${txt}</text>`;
+                const txt = look.text;
+                label = `<text x="${c.x + 62}" y="${c.y - 12}" font-size="18" font-weight="700" fill="${look.color}">${txt}</text>`;
             }
             return `
             <g transform="translate(${c.x},${c.y}) rotate(${c.rotation || 0})">
@@ -928,7 +936,7 @@
                     <circle cx="0" cy="-32" r="28" fill="${fill}" stroke="${lit ? '#fde68a' : '#cbd5e1'}" stroke-width="2"/>
                     <ellipse cx="0" cy="-14" rx="19" ry="7" fill="#94a3b8" opacity="0.55"/>
                     <path d="M -4 -10 L -6 -46 M 4 -10 L 5 -44" fill="none" stroke="#b45309" stroke-width="2"/>
-                    <path d="M -6 -46 l 3 4 l 3 -4 l 3 4 l 2 -2" fill="none" stroke="${lit ? '#fff' : '#e2e8f0'}" stroke-width="2"/>
+                    <path d="M -6 -46 l 3 4 l 3 -4 l 3 4 l 2 -2" fill="none" stroke="${lit ? '#fff' : look.dim ? '#ea580c' : '#e2e8f0'}" stroke-width="2"/>
                     <circle cx="0" cy="-24" r="5" fill="#e0f2fe" opacity="0.8"/>
                     <path d="M -19 -40 Q -15 -53 -3 -55" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
                 </g>
