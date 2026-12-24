@@ -219,6 +219,10 @@
                         <span class="text-base">💡</span>
                         <span id="bulb-btn-label">+ 燈泡 (0/2)</span>
                     </button>
+                    <button id="add-lamp-btn" onclick="spawnComponent('lamp')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all shrink-0">
+                        <span class="text-base">🏮</span>
+                        <span id="lamp-btn-label">+ 燈座燈泡 (0/2)</span>
+                    </button>
                     <button id="add-switch-btn" onclick="spawnComponent('switch')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all">
                         <span class="text-base">🔌</span>
                         <span id="switch-btn-label">+ 開關 (0/2)</span>
@@ -235,7 +239,7 @@
 
                 <!-- 輔助操控區 -->
                 <div class="flex items-center space-x-2">
-                    <span class="text-xs text-slate-400 hidden lg:inline">提示：元件端點可直接靠攏對接，或用電線串接；選取馬達按 ⇄ 可對調接線，馬達就會反轉！</span>
+                    <span class="text-xs text-slate-400 hidden lg:inline">提示：元件端點可直接靠攏對接，或用電線串接；拖曳空白處可移動畫布，雙指或滾輪可縮放；選取電池或馬達按 ⇄ 可對調接線，馬達就會反轉！</span>
                     <button onclick="clearAssemblyCanvas()" class="h-11 px-3.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-800/80 text-rose-300 text-xs md:text-sm font-semibold flex items-center space-x-1 active:scale-95 transition-all">
                         <span>🗑️</span>
                         <span>清空組裝畫布</span>
@@ -246,6 +250,11 @@
             <!-- 組裝畫布區域 (初始空白) -->
             <div class="flex-1 relative bg-slate-950 grid-bg overflow-hidden">
                 <svg id="svg-canvas-assembly" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" class="w-full h-full absolute inset-0 cursor-crosshair"></svg>
+                <div class="absolute right-3 bottom-3 flex space-x-2">
+                    <button onclick="zoomButton(1.25)" aria-label="放大" class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xl font-bold">＋</button>
+                    <button onclick="zoomButton(0.8)" aria-label="縮小" class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xl font-bold">－</button>
+                    <button onclick="fitView()" class="px-3 h-11 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-sm font-bold">回到電路</button>
+                </div>
             </div>
         </section>
 
@@ -650,12 +659,14 @@
         const TERMS = {
             battery: { pos: { x: 60, y: 0 }, neg: { x: -60, y: 0 } },
             bulb:    { shellL: { x: -18, y: 30 }, shellR: { x: 18, y: 30 }, tip: { x: 0, y: 66 } }, // 螺紋金屬體(左右兩側)與底部接點
+            lamp:    { lugL: { x: -44, y: 50 }, lugR: { x: 44, y: 50 } }, // 燈座兩側固定片
             switch:  { t1: { x: -40, y: 0 }, t2: { x: 40, y: 0 } },
             motor:   { plus: { x: 62, y: -44 }, minus: { x: 62, y: 44 } } // 電流從 + 端流入 = 正轉
         };
         const BOXES = {
             battery: { x: -70, y: -32, w: 140, h: 64 },
             bulb:    { x: -46, y: -52, w: 92, h: 124 },
+            lamp:    { x: -56, y: -64, w: 112, h: 128 },
             switch:  { x: -52, y: -30, w: 104, h: 60 },
             motor:   { x: -76, y: -52, w: 164, h: 104 }
         };
@@ -668,7 +679,8 @@
         let dragMoved = false;
 
         function termPos(comp, term) {
-            const o = TERMS[comp.type][term];
+            let o = TERMS[comp.type][term];
+            if (comp.flip) o = { x: -o.x, y: o.y };
             const a = (comp.rotation || 0) * Math.PI / 180;
             const cos = Math.cos(a), sin = Math.sin(a);
             return { x: comp.x + o.x * cos - o.y * sin, y: comp.y + o.x * sin + o.y * cos };
@@ -782,8 +794,9 @@
             const bulbEls = [], batEls = [], motorEls = [];
             let samePoleShort = false;
             comps.forEach(c => {
-                if (c.type === 'bulb') {
-                    const e = { id: c.id, a: nodeOf(c.id + ':shellL'), b: nodeOf(c.id + ':tip') };
+                if (c.type === 'bulb' || c.type === 'lamp') {
+                    const [ta, tb] = c.type === 'lamp' ? ['lugL', 'lugR'] : ['shellL', 'tip'];
+                    const e = { id: c.id, a: nodeOf(c.id + ':' + ta), b: nodeOf(c.id + ':' + tb) };
                     bulbEls.push(e);
                     stamp(e.a, e.b, 1 / BULB_R);
                 } else if (c.type === 'motor') {
@@ -835,18 +848,19 @@
         }
 
         function drawBattery(c, sfx) {
+            const k = c.flip ? -1 : 1;
             return `
             <g transform="translate(${c.x},${c.y}) rotate(${c.rotation || 0})">
                 <line x1="-60" y1="0" x2="-44" y2="0" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
                 <line x1="44" y1="0" x2="60" y2="0" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
-                <rect x="-44" y="-22" width="86" height="44" rx="8" fill="url(#batg-${sfx})" stroke="#64748b" stroke-width="2"/>
-                <rect x="42" y="-9" width="7" height="18" rx="2" fill="#cbd5e1"/>
-                <rect x="-44" y="-22" width="22" height="44" rx="8" fill="#3b82f6" opacity="0.28"/>
+                <rect x="${c.flip ? -42 : -44}" y="-22" width="86" height="44" rx="8" fill="url(#batg-${sfx})" stroke="#64748b" stroke-width="2"/>
+                <rect x="${c.flip ? -49 : 42}" y="-9" width="7" height="18" rx="2" fill="#cbd5e1"/>
+                <rect x="${c.flip ? 22 : -44}" y="-22" width="22" height="44" rx="8" fill="#3b82f6" opacity="0.28"/>
                 <text x="0" y="6" text-anchor="middle" font-size="20" font-weight="700" fill="#e2e8f0">1.5V</text>
-                <text x="30" y="6" text-anchor="middle" font-size="20" font-weight="700" fill="#fca5a5">+</text>
-                <text x="-32" y="6" text-anchor="middle" font-size="22" font-weight="700" fill="#93c5fd">−</text>
-                <circle cx="60" cy="0" r="7" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
-                <circle cx="-60" cy="0" r="7" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+                <text x="${30 * k}" y="6" text-anchor="middle" font-size="20" font-weight="700" fill="#fca5a5">+</text>
+                <text x="${-32 * k}" y="6" text-anchor="middle" font-size="22" font-weight="700" fill="#93c5fd">−</text>
+                <circle cx="${60 * k}" cy="0" r="7" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+                <circle cx="${-60 * k}" cy="0" r="7" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
             </g>`;
         }
 
@@ -879,6 +893,41 @@
                 label = `<text x="${c.x + 56}" y="${c.y - 12}" text-anchor="start" font-size="18" font-weight="700" fill="${lit ? '#fcd34d' : '#64748b'}">${txt}</text>`;
             }
             return body + label;
+        }
+
+        // 燈泡 + 黃銅燈座
+        function drawLamp(c, sfx, level, powered) {
+            const lit = powered && level >= 0.05;
+            const fill = !lit ? 'rgba(226,240,250,0.16)' : level >= 1.6 ? '#fef08a' : level >= 0.85 ? 'rgba(250,204,21,0.8)' : 'rgba(250,204,21,0.4)';
+            const halo = lit ? `<circle cx="0" cy="-30" r="${34 + Math.min(level, 2) * 32}" fill="url(#halo-${sfx})" opacity="${Math.min(0.95, 0.25 + level * 0.35)}"/>` : '';
+            const ridges = [17, 25, 33, 41].map(y => `<path d="M -28 ${y} Q 0 ${y + 9} 28 ${y}" fill="none" stroke="#854d0e" stroke-width="2.5"/><path d="M -27 ${y + 3} Q 0 ${y + 12} 27 ${y + 3}" fill="none" stroke="#fef3c7" stroke-width="1.2" opacity="0.7"/>`).join('');
+            const lug = k => `<circle cx="${44 * k}" cy="50" r="7" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>`;
+            let label = '';
+            if (powered) {
+                const txt = level < 0.05 ? '不亮' : `亮度 ${Math.round(level * 20) * 5}%`;
+                label = `<text x="${c.x + 62}" y="${c.y - 12}" font-size="18" font-weight="700" fill="${lit ? '#fcd34d' : '#64748b'}">${txt}</text>`;
+            }
+            return `
+            <g transform="translate(${c.x},${c.y}) rotate(${c.rotation || 0})">
+                <defs><linearGradient id="brass-${sfx}" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#854d0e"/><stop offset="0.3" stop-color="#fde68a"/>
+                    <stop offset="0.65" stop-color="#ca8a04"/><stop offset="1" stop-color="#713f12"/>
+                </linearGradient></defs>
+                ${halo}
+                <path d="M -50 44 H 50 A 7 7 0 0 1 50 58 H 24 Q 0 66 -24 58 H -50 A 7 7 0 0 1 -50 44 Z" fill="url(#brass-${sfx})" stroke="#713f12" stroke-width="1.5"/>
+                <rect x="-28" y="6" width="56" height="48" rx="6" fill="url(#brass-${sfx})" stroke="#713f12" stroke-width="1.5"/>
+                ${ridges}
+                <rect x="-22" y="-10" width="44" height="21" rx="3" fill="url(#shell-${sfx})" stroke="#64748b" stroke-width="1.5"/>
+                <g class="${lit ? glowClass(level) : ''}">
+                    <circle cx="0" cy="-32" r="28" fill="${fill}" stroke="${lit ? '#fde68a' : '#cbd5e1'}" stroke-width="2"/>
+                    <ellipse cx="0" cy="-14" rx="19" ry="7" fill="#94a3b8" opacity="0.55"/>
+                    <path d="M -4 -10 L -6 -46 M 4 -10 L 5 -44" fill="none" stroke="#b45309" stroke-width="2"/>
+                    <path d="M -6 -46 l 3 4 l 3 -4 l 3 4 l 2 -2" fill="none" stroke="${lit ? '#fff' : '#e2e8f0'}" stroke-width="2"/>
+                    <circle cx="0" cy="-24" r="5" fill="#e0f2fe" opacity="0.8"/>
+                    <path d="M -19 -40 Q -15 -53 -3 -55" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+                </g>
+                ${lug(-1)}${lug(1)}
+            </g>` + label;
         }
 
         const motorAngles = {};
@@ -983,6 +1032,19 @@
             };
         }
 
+        function swapBatteryPolarity(id) {
+            const c = findComp(id);
+            if (!c) return;
+            c.flip = !c.flip;
+            // 電線留在原位置，改接到另一極
+            getActiveData().wires.forEach(w => ['start', 'end'].forEach(k => {
+                const n = w[k];
+                if (n.snapComp === id) n.snapTerm = n.snapTerm === 'pos' ? 'neg' : 'pos';
+            }));
+            playSound('click');
+            renderCanvas();
+        }
+
         function renderCanvas() {
             if (currentTab === 'theory') return;
             const isAssembly = currentTab === 'assembly' || currentTab === 'trouble'; // 可編輯分頁
@@ -1045,6 +1107,7 @@
                 let inner = '';
                 if (c.type === 'battery') inner = drawBattery(c, sfx);
                 else if (c.type === 'bulb') inner = drawBulb(c, sfx, sim ? (sim.bulbLevel[c.id] || 0) : 0, !!sim);
+                else if (c.type === 'lamp') inner = drawLamp(c, sfx, sim ? (sim.bulbLevel[c.id] || 0) : 0, !!sim);
                 else if (c.type === 'motor') inner = drawMotor(c, sfx, sim ? (sim.motorI[c.id] || 0) : 0, !!sim);
                 else inner = drawSwitch(c);
                 html += `<g data-role="comp" data-id="${c.id}" style="cursor:grab">
@@ -1087,16 +1150,16 @@
                             <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 5"/>
                         </g>
                         <g data-role="rot" data-id="${c.id}" style="cursor:pointer">
-                            <circle cx="${c.x - (c.type === 'motor' ? 56 : 26)}" cy="${c.y - 82}" r="16" fill="#0369a1" stroke="#bae6fd" stroke-width="2"/>
-                            <text x="${c.x - (c.type === 'motor' ? 56 : 26)}" y="${c.y - 75}" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">↻</text>
+                            <circle cx="${c.x - (c.type === 'motor' || c.type === 'battery' ? 44 : 26)}" cy="${c.y - 82}" r="16" fill="#0369a1" stroke="#bae6fd" stroke-width="2"/>
+                            <text x="${c.x - (c.type === 'motor' || c.type === 'battery' ? 44 : 26)}" y="${c.y - 75}" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">↻</text>
                         </g>
-                        ${c.type === 'motor' ? `<g data-role="swap" data-id="${c.id}" style="cursor:pointer">
+                        ${c.type === 'motor' || c.type === 'battery' ? `<g data-role="swap" data-id="${c.id}" style="cursor:pointer">
                             <circle cx="${c.x}" cy="${c.y - 82}" r="16" fill="#0f766e" stroke="#99f6e4" stroke-width="2"/>
                             <text x="${c.x}" y="${c.y - 75}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">⇄</text>
                         </g>` : ''}
                         <g data-role="del-comp" data-id="${c.id}" style="cursor:pointer">
-                            <circle cx="${c.x + (c.type === 'motor' ? 56 : 26)}" cy="${c.y - 82}" r="16" fill="#be123c" stroke="#fecdd3" stroke-width="2"/>
-                            <text x="${c.x + (c.type === 'motor' ? 56 : 26)}" y="${c.y - 76}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">✕</text>
+                            <circle cx="${c.x + (c.type === 'motor' || c.type === 'battery' ? 44 : 26)}" cy="${c.y - 82}" r="16" fill="#be123c" stroke="#fecdd3" stroke-width="2"/>
+                            <text x="${c.x + (c.type === 'motor' || c.type === 'battery' ? 44 : 26)}" y="${c.y - 76}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">✕</text>
                         </g>`;
                     }
                 }
@@ -1174,6 +1237,7 @@
             updateCounts();
             if (tab === 'trouble' && troubleComponents.length === 0) { loadTrouble(activeTroubleId); return; }
             renderCanvas();
+            if (tab === 'assembly') applyView();
         }
 
         // ==================== 電路組裝：新增 / 刪除 / 清空 ====================
@@ -1185,6 +1249,7 @@
             };
             set('add-bat-btn', 'bat-btn-label', `+ 電池 (${n('battery')}/${MAX_PER_TYPE})`, n('battery'));
             set('add-bulb-btn', 'bulb-btn-label', `+ 燈泡 (${n('bulb')}/${MAX_PER_TYPE})`, n('bulb'));
+            set('add-lamp-btn', 'lamp-btn-label', `+ 燈座燈泡 (${n('lamp')}/${MAX_PER_TYPE})`, n('lamp'));
             set('add-motor-btn', 'motor-btn-label', `+ 馬達 (${n('motor')}/${MAX_PER_TYPE})`, n('motor'));
             set('add-switch-btn', 'switch-btn-label', `+ 開關 (${n('switch')}/${MAX_PER_TYPE})`, n('switch'));
         }
@@ -1193,12 +1258,15 @@
             const slots = {
                 battery: [{ x: 200, y: 140 }, { x: 420, y: 140 }],
                 bulb:    [{ x: 280, y: 300 }, { x: 520, y: 300 }],
+                lamp:    [{ x: 160, y: 270 }, { x: 650, y: 280 }],
                 switch:  [{ x: 160, y: 420 }, { x: 640, y: 420 }],
                 motor:   [{ x: 630, y: 140 }, { x: 430, y: 440 }]
             };
             const existing = assemblyComponents.filter(c => c.type === type);
             if (existing.length >= MAX_PER_TYPE) { playSound('alert'); return; }
-            const free = slots[type].find(s => !existing.some(c => Math.hypot(c.x - s.x, c.y - s.y) < 20)) || slots[type][0];
+            const off = viewOffset();
+            const spots = slots[type].map(p => ({ x: p.x + off.x, y: p.y + off.y }));
+            const free = spots.find(s => !existing.some(c => Math.hypot(c.x - s.x, c.y - s.y) < 20)) || spots[0];
             const comp = { id: type[0] + (++uid), type, x: free.x, y: free.y, rotation: 0 };
             if (type === 'switch') comp.closed = false;
             assemblyComponents.push(comp);
@@ -1212,12 +1280,13 @@
             const data = getActiveData();
             if (currentTab === 'preset' || currentTab === 'theory') return;
             if (data.wires.length >= MAX_WIRES) { playSound('alert'); return; }
-            const y = 70 + (data.wires.length % 9) * 44;
+            const off = viewOffset();
+            const y = off.y + 70 + (data.wires.length % 9) * 44;
             const w = {
                 id: 'w' + (++uid),
-                start: { x: 300, y, snapComp: null, snapTerm: null },
-                end: { x: 500, y, snapComp: null, snapTerm: null },
-                cp: { x: 400, y, isCustom: false }
+                start: { x: off.x + 300, y, snapComp: null, snapTerm: null },
+                end: { x: off.x + 500, y, snapComp: null, snapTerm: null },
+                cp: { x: off.x + 400, y, isCustom: false }
             };
             data.wires.push(w);
             selected = { kind: 'wire', id: w.id };
@@ -1251,6 +1320,8 @@
             assemblyComponents = [];
             assemblyWires = [];
             selected = null;
+            view.x = 0; view.y = 0; view.z = 1;
+            applyView();
             playSound('click');
             updateCounts();
             renderCanvas();
@@ -1266,9 +1337,83 @@
 
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+        // ==================== 組裝畫布：無限平移與縮放 ====================
+        const view = { x: 0, y: 0, z: 1 };
+        const touches = new Map();
+        let panLast = null, pinchLast = null;
+        const asmSvg = () => document.getElementById('svg-canvas-assembly');
+
+        function applyView() {
+            const svg = asmSvg();
+            svg.setAttribute('viewBox', `${view.x} ${view.y} ${800 / view.z} ${500 / view.z}`);
+            const m = svg.getScreenCTM();
+            if (!m || !m.a) return;
+            const r = svg.getBoundingClientRect(), box = svg.parentElement;
+            let step = 40 * m.a;
+            while (step < 18) step *= 2;
+            box.style.backgroundSize = `${step}px ${step}px`;
+            box.style.backgroundPosition = `${m.e - r.left}px ${m.f - r.top}px`;
+        }
+
+        function zoomAt(cx, cy, factor) {
+            const p = svgPoint(asmSvg(), { clientX: cx, clientY: cy });
+            const z = clamp(view.z * factor, 0.2, 3), f = z / view.z;
+            view.x = p.x - (p.x - view.x) / f;
+            view.y = p.y - (p.y - view.y) / f;
+            view.z = z;
+            applyView();
+        }
+
+        function panBy(dx, dy) {
+            const m = asmSvg().getScreenCTM();
+            if (!m) return;
+            view.x -= dx / m.a;
+            view.y -= dy / m.a;
+            applyView();
+        }
+
+        function zoomButton(factor) {
+            const r = asmSvg().getBoundingClientRect();
+            zoomAt(r.left + r.width / 2, r.top + r.height / 2, factor);
+        }
+
+        // 把所有元件與電線移回畫面中央
+        function fitView() {
+            const pts = [];
+            assemblyComponents.forEach(c => pts.push({ x: c.x - 90, y: c.y - 110 }, { x: c.x + 90, y: c.y + 90 }));
+            assemblyWires.forEach(w => pts.push(w.start, w.end));
+            if (!pts.length) { view.x = 0; view.y = 0; view.z = 1; applyView(); return; }
+            const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+            const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+            view.z = clamp(Math.min(800 / (x1 - x0), 500 / (y1 - y0)), 0.2, 1);
+            view.x = (x0 + x1) / 2 - 400 / view.z;
+            view.y = (y0 + y1) / 2 - 250 / view.z;
+            applyView();
+        }
+
+        // 新元件出現在目前看到的畫面範圍內
+        function viewOffset() {
+            if (currentTab !== 'assembly') return { x: 0, y: 0 };
+            return { x: Math.round(view.x + 400 / view.z - 400), y: Math.round(view.y + 250 / view.z - 250) };
+        }
+
+        function pinchState() {
+            const [a, b] = [...touches.values()];
+            return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        }
+
         function onPointerDown(e) {
             const svg = e.currentTarget;
             const target = e.target.closest ? e.target.closest('[data-role]') : null;
+            if (svg.id === 'svg-canvas-assembly') {
+                touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (touches.size > 1) { // 雙指：停止拖曳，改為縮放
+                    draggedComponent = null; rotatingComponent = null; draggedWireNode = null; panLast = null;
+                    pinchLast = pinchState();
+                    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+                    return;
+                }
+            }
             const pt = svgPoint(svg, e);
             pointerStart = pt;
             dragMoved = false;
@@ -1276,6 +1421,10 @@
 
             if (!target) {
                 if (selected) { selected = null; renderCanvas(); }
+                if (svg.id === 'svg-canvas-assembly') {
+                    panLast = { x: e.clientX, y: e.clientY };
+                    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+                }
                 return;
             }
             const role = target.dataset.role;
@@ -1294,7 +1443,7 @@
             } else if (role === 'del-comp') {
                 deleteComponent(id);
             } else if (role === 'swap') {
-                swapMotorPolarity(id);
+                findComp(id).type === 'battery' ? swapBatteryPolarity(id) : swapMotorPolarity(id);
             } else if (role === 'del-wire') {
                 deleteWire(id);
             } else if (role === 'wend') {
@@ -1309,6 +1458,21 @@
         }
 
         function onPointerMove(e) {
+            if (e.currentTarget.id === 'svg-canvas-assembly' && touches.has(e.pointerId)) {
+                touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pinchLast && touches.size > 1) {
+                    const now = pinchState();
+                    panBy(now.x - pinchLast.x, now.y - pinchLast.y);
+                    zoomAt(now.x, now.y, now.d / pinchLast.d);
+                    pinchLast = now;
+                    return;
+                }
+                if (panLast) {
+                    panBy(e.clientX - panLast.x, e.clientY - panLast.y);
+                    panLast = { x: e.clientX, y: e.clientY };
+                    return;
+                }
+            }
             if (!draggedComponent && !rotatingComponent && !draggedWireNode) return;
             const svg = e.currentTarget;
             const pt = svgPoint(svg, e);
@@ -1316,8 +1480,9 @@
             if (!dragMoved) return;
 
             if (draggedComponent) {
-                draggedComponent.x = clamp(pt.x - dragOffset.x, 30, 770);
-                draggedComponent.y = clamp(pt.y - dragOffset.y, 60, 460);
+                const free = currentTab === 'assembly';
+                draggedComponent.x = free ? pt.x - dragOffset.x : clamp(pt.x - dragOffset.x, 30, 770);
+                draggedComponent.y = free ? pt.y - dragOffset.y : clamp(pt.y - dragOffset.y, 60, 460);
             } else if (rotatingComponent) {
                 const c = rotatingComponent;
                 const ang = Math.atan2(pt.y - c.y, pt.x - c.x) * 180 / Math.PI + 90;
@@ -1325,7 +1490,8 @@
             } else if (draggedWireNode) {
                 const w = findWire(draggedWireNode.wireId);
                 if (!w) return;
-                const x = clamp(pt.x, 10, 790), y = clamp(pt.y, 10, 490);
+                const x = currentTab === 'assembly' ? pt.x : clamp(pt.x, 10, 790);
+                const y = currentTab === 'assembly' ? pt.y : clamp(pt.y, 10, 490);
                 if (draggedWireNode.nodeType === 'cp') {
                     // 讓曲線通過指標位置
                     w.cp.x = 2 * x - (w.start.x + w.end.x) / 2;
@@ -1342,6 +1508,9 @@
         function onPointerUp(e) {
             const svg = e.currentTarget;
             try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
+            touches.delete(e.pointerId);
+            panLast = null;
+            if (touches.size < 2) pinchLast = null;
 
             if (draggedComponent) {
                 const c = draggedComponent;
@@ -1582,6 +1751,11 @@
                 svg.addEventListener('pointerup', onPointerUp);
                 svg.addEventListener('pointercancel', onPointerUp);
             });
+            asmSvg().addEventListener('wheel', e => {
+                e.preventDefault();
+                zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015));
+            }, { passive: false });
+            window.addEventListener('resize', applyView);
             updatePowerUI();
             updateCounts();
             loadPreset(1);
