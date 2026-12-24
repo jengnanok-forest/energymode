@@ -208,39 +208,45 @@
         <!-- ==================== 分頁二：電路組裝區 (初始完全空白) ==================== -->
         <section id="tab-assembly" class="w-full h-full flex flex-col hidden relative">
             <!-- 頂部元件與電線工具列 -->
-            <div class="h-16 bg-slate-900/90 border-b border-slate-800 px-4 flex items-center justify-between z-10 shrink-0 space-x-2 overflow-x-auto no-scrollbar">
+            <div class="h-16 bg-slate-900/90 border-b border-slate-800 px-2 flex items-center justify-between z-10 shrink-0 space-x-2 overflow-x-auto no-scrollbar">
                 <!-- 元件投放按鈕 (限制：電池 2 顆、燈泡 2 顆) -->
-                <div class="flex items-center space-x-2">
-                    <button id="add-bat-btn" onclick="spawnComponent('battery')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all">
-                        <span class="text-base">🔋</span>
+                <div class="flex items-center space-x-1.5 shrink-0">
+                    <button id="add-bat-btn" onclick="spawnComponent('battery')" class="h-11 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all">
+                        <span class="text-sm">🔋</span>
                         <span id="bat-btn-label">+ 電池 (0/2)</span>
                     </button>
-                    <button id="add-bulb-btn" onclick="spawnComponent('bulb')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all">
-                        <span class="text-base">💡</span>
+                    <button id="add-bulb-btn" onclick="spawnComponent('bulb')" class="h-11 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all">
+                        <span class="text-sm">💡</span>
                         <span id="bulb-btn-label">+ 燈泡 (0/2)</span>
                     </button>
-                    <button id="add-lamp-btn" onclick="spawnComponent('lamp')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all shrink-0">
-                        <span class="text-base">🏮</span>
+                    <button id="add-lamp-btn" onclick="spawnComponent('lamp')" class="h-11 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all shrink-0">
+                        <svg viewBox="0 0 24 28" class="w-5 h-6" aria-hidden="true">
+                            <circle cx="12" cy="8" r="7" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+                            <path d="M10 14 L9 6 L12 8 L15 6 L14 14" fill="none" stroke="#b45309" stroke-width="1.2"/>
+                            <rect x="8" y="14" width="8" height="3" fill="#cbd5e1"/>
+                            <rect x="1" y="23" width="22" height="3.5" rx="1.7" fill="#ca8a04"/>
+                            <rect x="6" y="17" width="12" height="9" rx="1.5" fill="#facc15"/>
+                            <path d="M6 20 L18 21 M6 23 L18 24" stroke="#854d0e" stroke-width="1.2"/>
+                        </svg>
                         <span id="lamp-btn-label">+ 燈座燈泡 (0/2)</span>
                     </button>
-                    <button id="add-switch-btn" onclick="spawnComponent('switch')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all">
-                        <span class="text-base">🔌</span>
+                    <button id="add-switch-btn" onclick="spawnComponent('switch')" class="h-11 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all">
+                        <svg viewBox="0 0 28 24" class="w-6 h-5" aria-hidden="true"><rect x="1" y="15" width="26" height="7" rx="2" fill="#475569" stroke="#94a3b8"/><circle cx="7" cy="15" r="3" fill="#facc15"/><circle cx="21" cy="15" r="3" fill="#facc15"/><path d="M7 15 L20 5" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/><circle cx="21" cy="4.5" r="3" fill="#ef4444"/></svg>
                         <span id="switch-btn-label">+ 開關 (0/2)</span>
                     </button>
-                    <button id="add-motor-btn" onclick="spawnComponent('motor')" class="h-11 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all">
-                        <span class="text-base">⚙️</span>
+                    <button id="add-motor-btn" onclick="spawnComponent('motor')" class="h-11 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all">
+                        <svg viewBox="0 0 28 24" class="w-6 h-5" aria-hidden="true"><rect x="3" y="5" width="17" height="15" rx="3" fill="#cbd5e1" stroke="#64748b"/><rect x="3" y="5" width="5" height="15" rx="2" fill="#3b82f6"/><rect x="20" y="11" width="4" height="3" fill="#94a3b8"/><ellipse cx="25" cy="7.5" rx="2" ry="5" fill="#f59e0b"/><ellipse cx="25" cy="17" rx="2" ry="5" fill="#f59e0b"/></svg>
                         <span id="motor-btn-label">+ 馬達 (0/2)</span>
                     </button>
-                    <button onclick="spawnWire()" class="h-11 px-3.5 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-700 text-sky-200 text-xs md:text-sm font-semibold flex items-center space-x-1.5 active:scale-95 transition-all shadow-md shadow-sky-950/50">
-                        <span class="text-base">⚡</span>
+                    <button onclick="spawnWire()" class="h-11 px-2 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-700 text-sky-200 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all shadow-md shadow-sky-950/50">
+                        <span class="text-sm">⚡</span>
                         <span>+ 電線 (可彎曲)</span>
                     </button>
                 </div>
 
                 <!-- 輔助操控區 -->
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs text-slate-400 hidden lg:inline">提示：元件端點可直接靠攏對接，或用電線串接；拖曳空白處可移動畫布，雙指或滾輪可縮放；選取電池或馬達按 ⇄ 可對調接線，馬達就會反轉！</span>
-                    <button onclick="clearAssemblyCanvas()" class="h-11 px-3.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-800/80 text-rose-300 text-xs md:text-sm font-semibold flex items-center space-x-1 active:scale-95 transition-all">
+                <div class="flex items-center space-x-1.5 shrink-0">
+                    <button onclick="clearAssemblyCanvas()" class="h-11 px-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-800/80 text-rose-300 text-[11px] whitespace-nowrap shrink-0 font-semibold flex items-center space-x-1 active:scale-95 transition-all">
                         <span>🗑️</span>
                         <span>清空組裝畫布</span>
                     </button>
